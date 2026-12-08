@@ -1,0 +1,66 @@
+<h1>Purchase Returns</h1>
+
+<p>
+  <%= link_to "Purchase Invoices", purchase_invoices_path %>
+</p>
+
+<h2>Start a return</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Invoice</th>
+      <th>Vendor</th>
+      <th>Date</th>
+      <th>Total</th>
+      <th></th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @purchase_invoices.each do |invoice| %>
+      <tr>
+        <td><%= invoice.invoice_number %></td>
+        <td><%= invoice.vendor.name %></td>
+        <td><%= invoice.invoice_date %></td>
+        <td><%= number_to_currency(invoice.grand_total, unit: "₹") %></td>
+        <td>
+          <%= link_to "Create return",
+                new_purchase_return_path(purchase_invoice_id: invoice.id) %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Return history</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Return number</th>
+      <th>Original invoice</th>
+      <th>Vendor</th>
+      <th>Date</th>
+      <th>Amount</th>
+      <th>Status</th>
+      <th></th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @purchase_returns.each do |purchase_return| %>
+      <tr>
+        <td><%= purchase_return.return_number %></td>
+        <td><%= purchase_return.purchase_invoice.invoice_number %></td>
+        <td><%= purchase_return.vendor.name %></td>
+        <td><%= purchase_return.return_date %></td>
+        <td><%= number_to_currency(purchase_return.total_amount, unit: "₹") %></td>
+        <td><%= purchase_return.status.humanize %></td>
+        <td><%= link_to "View", purchase_return_path(purchase_return) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

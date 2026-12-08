@@ -1,0 +1,27 @@
+<h1>Product Details</h1>
+
+<% if @product.image.attached? %>
+  <%= image_tag @product.image, width: 250 %>
+<% end %>
+
+<p><strong>Design Number:</strong> <%= @product.design_number %></p>
+<p><strong>Name:</strong> <%= @product.name %></p>
+<p><strong>Category:</strong> <%= @product.category %></p>
+<p><strong>Description:</strong> <%= @product.description %></p>
+<p><strong>HSN Code:</strong> <%= @product.hsn_code %></p>
+<p><strong>GST:</strong> <%= @product.gst_rate %>%</p>
+
+<p>
+  <strong>Wholesale Price:</strong>
+  <%= number_to_currency(@product.default_wholesale_price, unit: "₹") %>
+</p>
+
+<p>
+  <strong>Retail Price:</strong>
+  <%= number_to_currency(@product.default_retail_price, unit: "₹") %>
+</p>
+
+<p><strong>Status:</strong> <%= @product.status ? "Active" : "Inactive" %></p>
+
+<%= link_to "Edit", edit_product_path(@product) %>
+<%= link_to "Back to Products", products_path %>

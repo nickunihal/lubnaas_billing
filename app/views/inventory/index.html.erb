@@ -1,0 +1,111 @@
+<div class="container">
+  <h1>Inventory</h1>
+
+  <div>
+    <%= link_to "Adjust Stock", new_adjustment_inventory_index_path %>
+  </div>
+
+  <div class="inventory-summary">
+    <div class="summary-card">
+      <h3>Total Designs</h3>
+      <p><%= @total_designs %></p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Total Stock Quantity</h3>
+      <p><%= number_with_precision(@total_stock_quantity, precision: 3, strip_insignificant_zeros: true) %></p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Stock Value</h3>
+      <p><%= number_to_currency(@total_stock_value, unit: "₹") %></p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Low Stock Designs</h3>
+      <p><%= @low_stock_count %></p>
+    </div>
+
+    <div class="summary-card">
+      <h3>Out of Stock Designs</h3>
+      <p><%= @out_of_stock_count %></p>
+    </div>
+  </div>
+
+  <%= form_with url: inventory_index_path, method: :get, local: true do |form| %>
+    <div class="inventory-filters">
+      <%= form.text_field :query,
+            value: params[:query],
+            placeholder: "Search design number or name" %>
+
+      <%= form.select :stock_status,
+            options_for_select(
+              [
+                ["All Stock", ""],
+                ["In Stock", "in_stock"],
+                ["Low Stock", "low_stock"],
+                ["Out of Stock", "out_of_stock"]
+              ],
+              params[:stock_status]
+            ) %>
+
+      <%= form.submit "Filter" %>
+
+      <%= link_to "Clear", inventory_index_path %>
+    </div>
+  <% end %>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Design Number</th>
+        <th>Product</th>
+        <th>Category</th>
+        <th>Available Quantity</th>
+        <th>Average Cost</th>
+        <th>Stock Value</th>
+        <th></th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% @products.each do |product| %>
+        <% balance = product.stock_balance %>
+
+        <tr>
+          <td><%= product.design_number %></td>
+          <td><%= product.name %></td>
+          <td><%= product.category %></td>
+          <td>
+            <%= number_with_precision(
+                  balance&.quantity || 0,
+                  precision: 3,
+                  strip_insignificant_zeros: true
+                ) %>
+          </td>
+          <td>
+            <%= number_to_currency(balance&.average_cost || 0, unit: "₹") %>
+          </td>
+          <td>
+            <%= number_to_currency(balance&.stock_value || 0, unit: "₹") %>
+          </td>
+          <td>
+            <%= link_to "Movements",
+                  movements_inventory_path(product) %>
+          </td>
+          <td>
+            <%= link_to "Adjust",
+                  new_adjustment_inventory_index_path(product_id: product.id) %>
+          </td>
+
+        </tr>
+      <% end %>
+
+      <% if @products.empty? %>
+        <tr>
+          <td colspan="7">No products found.</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

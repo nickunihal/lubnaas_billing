@@ -1,0 +1,55 @@
+<h1>Purchase Return: <%= @purchase_return.return_number %></h1>
+
+<p>
+  Status:
+  <strong><%= @purchase_return.status.humanize %></strong>
+</p>
+
+<p>
+  Original invoice:
+  <%= link_to @purchase_return.purchase_invoice.invoice_number,
+        purchase_invoice_path(@purchase_return.purchase_invoice) %>
+</p>
+
+<p>Vendor: <%= @purchase_return.vendor.name %></p>
+<p>Date: <%= @purchase_return.return_date %></p>
+
+<h3>Returned items</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Design number</th>
+      <th>Product</th>
+      <th>Quantity</th>
+      <th>Unit cost</th>
+      <th>Total</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @purchase_return.purchase_return_items.includes(:product).each do |item| %>
+      <tr>
+        <td><%= item.product.design_number %></td>
+        <td><%= item.product.name %></td>
+        <td><%= item.quantity %></td>
+        <td><%= number_to_currency(item.unit_cost, unit: "₹") %></td>
+        <td><%= number_to_currency(item.total_amount, unit: "₹") %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<h3>
+  Total return amount:
+  <%= number_to_currency(@purchase_return.total_amount, unit: "₹") %>
+</h3>
+
+<% if @purchase_return.draft? %>
+  <%= button_to "Finalize Return",
+        finalize_purchase_return_path(@purchase_return),
+        method: :patch,
+        data: { turbo_confirm: "Finalize this return? Stock will be reduced." } %>
+<% end %>
+
+<p><%= link_to "Back to Purchase Returns", purchase_returns_path %></p>

@@ -1,0 +1,63 @@
+<div class="container">
+  <h1>Adjust Stock</h1>
+
+  <%= link_to "Back to Inventory", inventory_index_path %>
+
+  <%= form_with scope: :adjustment,
+                url: create_adjustment_inventory_index_path,
+                method: :post do |form| %>
+
+    <div class="form-group">
+      <%= form.label :product_id, "Product / Design Number" %>
+
+      <%= form.collection_select :product_id,
+            @products,
+            :id,
+            :design_number,
+            { prompt: "Select a product", selected: @product&.id },
+            required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :direction, "Adjustment Type" %>
+
+      <%= form.select :direction,
+            [
+              ["Increase Stock", "in"],
+              ["Decrease Stock", "out"]
+            ],
+            { prompt: "Select adjustment type" },
+            required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :quantity %>
+      <%= form.number_field :quantity,
+            step: "0.001",
+            min: "0.001",
+            required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :unit_cost, "Unit Cost (₹)" %>
+      <%= form.number_field :unit_cost,
+            step: "0.01",
+            min: "0",
+            placeholder: "Required for stock increase" %>
+      <small>
+        For stock decreases, the current weighted average cost is used automatically.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :notes, "Reason for Adjustment" %>
+      <%= form.text_area :notes,
+            rows: 3,
+            placeholder: "Example: Damaged dress, physical stock correction",
+            required: true %>
+    </div>
+
+    <%= form.submit "Save Adjustment",
+          data: { turbo_confirm: "Are you sure you want to adjust this stock?" } %>
+  <% end %>
+</div>

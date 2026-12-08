@@ -1,0 +1,77 @@
+
+<%= form_with model: @customer do |form| %>
+  <% if @customer.errors.any? %>
+    <div class="error-messages">
+      <h3><%= pluralize(@customer.errors.count, "error") %> prevented saving:</h3>
+      <ul>
+        <% @customer.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name, "Customer Name" %>
+    <%= form.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :customer_type, "Customer Type" %>
+    <%= form.select :customer_type,
+        [["Retail", "retail"], ["Wholesale", "wholesale"]],
+        {},
+        required: true %>
+  </div>
+
+  <div>
+    <%= form.label :gstin, "GSTIN" %>
+    <%= form.text_field :gstin %>
+  </div>
+
+  <div>
+    <%= form.label :phone %>
+    <%= form.telephone_field :phone %>
+  </div>
+
+  <div>
+    <%= form.label :email %>
+    <%= form.email_field :email %>
+  </div>
+
+  <div>
+    <%= form.label :address %>
+    <%= form.text_area :address, rows: 3 %>
+  </div>
+
+  <div>
+    <%= form.label :city %>
+    <%= form.text_field :city %>
+  </div>
+
+  <div>
+    <%= form.label :state %>
+    <%= form.text_field :state %>
+  </div>
+
+  <div>
+    <%= form.label :state_code, "GST State Code" %>
+    <%= form.text_field :state_code %>
+  </div>
+
+  <div>
+    <%= form.label :pincode %>
+    <%= form.text_field :pincode %>
+  </div>
+
+  <div>
+    <%= form.label :status %>
+    <%= form.check_box :status %>
+    Active
+  </div>
+
+  <div>
+    <%= form.submit %>
+    <%= link_to "Cancel", customers_path %>
+  </div>
+<% end %>

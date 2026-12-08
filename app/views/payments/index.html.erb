@@ -1,0 +1,29 @@
+<h1>Vendor Payments</h1>
+
+<%= link_to "Record Vendor Payment", new_payment_path %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Vendor</th>
+      <th>Amount</th>
+      <th>Mode</th>
+      <th>Reference</th>
+      <th></th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @payments.each do |payment| %>
+      <tr>
+        <td><%= payment.payment_date %></td>
+        <td><%= payment.vendor.name %></td>
+        <td><%= number_to_currency(payment.amount, unit: "₹") %></td>
+        <td><%= payment.payment_mode.humanize %></td>
+        <td><%= payment.reference_number %></td>
+        <td><%= link_to "View", payment_path(payment) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

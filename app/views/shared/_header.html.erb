@@ -1,0 +1,36 @@
+
+<header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-8">
+
+  <div class="flex items-center gap-4">
+    <button type="button"
+            class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+            data-action="click->sidebar#toggle"
+            aria-label="Toggle navigation">
+      <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+
+    <div>
+      <h2 class="text-lg font-semibold text-slate-800">
+        <%= content_for?(:page_title) ? yield(:page_title) : "Workspace" %>
+      </h2>
+      <p class="hidden text-xs text-slate-500 sm:block">
+        Manage your business operations
+      </p>
+    </div>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <div class="hidden text-right sm:block">
+      <p class="text-sm font-medium text-slate-700">Lubnaas Boutique</p>
+      <p class="text-xs text-slate-500">Administrator</p>
+    </div>
+
+    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-sm font-semibold text-indigo-700">
+      L
+    </div>
+  </div>
+
+</header>

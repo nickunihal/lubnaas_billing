@@ -1,0 +1,118 @@
+<h1>Business Dashboard</h1>
+
+<%= form_with url: dashboard_path, method: :get do |form| %>
+  <div>
+    <%= form.label :start_date, "From" %>
+    <%= form.date_field :start_date, value: @start_date %>
+
+    <%= form.label :end_date, "To" %>
+    <%= form.date_field :end_date, value: @end_date %>
+
+    <%= form.submit "Apply" %>
+    <%= link_to "This month", dashboard_path %>
+  </div>
+<% end %>
+
+<hr>
+
+<h2>Sales</h2>
+
+<table>
+  <tbody>
+    <tr>
+      <th>Sales invoices</th>
+      <td><%= @summary[:sales][:invoice_count] %></td>
+    </tr>
+    <tr>
+      <th>Gross sales (including GST)</th>
+      <td><%= number_to_currency(@summary[:sales][:gross_sales], unit: "₹") %></td>
+    </tr>
+    <tr>
+      <th>Sales returns</th>
+      <td><%= number_to_currency(@summary[:sales][:sales_returns], unit: "₹") %></td>
+    </tr>
+    <tr>
+      <th>Net sales</th>
+      <td><strong><%= number_to_currency(@summary[:sales][:net_sales], unit: "₹") %></strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Purchases</h2>
+
+<table>
+  <tbody>
+    <tr>
+      <th>Purchase invoices</th>
+      <td><%= @summary[:purchases][:invoice_count] %></td>
+    </tr>
+    <tr>
+      <th>Gross purchases (including GST)</th>
+      <td><%= number_to_currency(@summary[:purchases][:gross_purchases], unit: "₹") %></td>
+    </tr>
+    <tr>
+      <th>Purchase returns</th>
+      <td><%= number_to_currency(@summary[:purchases][:purchase_returns], unit: "₹") %></td>
+    </tr>
+    <tr>
+      <th>Net purchases</th>
+      <td><strong><%= number_to_currency(@summary[:purchases][:net_purchases], unit: "₹") %></strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Payments</h2>
+
+<table>
+  <tbody>
+    <tr>
+      <th>Customer collections</th>
+      <td><%= number_to_currency(@summary[:payments][:customer_collections], unit: "₹") %></td>
+    </tr>
+    <tr>
+      <th>Customer refunds</th>
+      <td><%= number_to_currency(@summary[:payments][:customer_refunds], unit: "₹") %></td>
+    </tr>
+    <tr>
+      <th>Vendor payments</th>
+      <td><%= number_to_currency(@summary[:payments][:vendor_payments], unit: "₹") %></td>
+    </tr>
+    <tr>
+      <th>Vendor credits</th>
+      <td><%= number_to_currency(@summary[:payments][:vendor_credits], unit: "₹") %></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr>
+
+<h2>Current Inventory</h2>
+
+<table>
+  <tbody>
+    <tr>
+      <th>Active designs</th>
+      <td><%= @summary[:inventory][:design_count] %></td>
+    </tr>
+    <tr>
+      <th>Total stock quantity</th>
+      <td><%= number_with_precision(@summary[:inventory][:stock_quantity], precision: 3, strip_insignificant_zeros: true) %></td>
+    </tr>
+    <tr>
+      <th>Inventory valuation</th>
+      <td><strong><%= number_to_currency(@summary[:inventory][:stock_value], unit: "₹") %></strong></td>
+    </tr>
+    <tr>
+      <th>Low-stock designs (5 or fewer)</th>
+      <td><%= @summary[:inventory][:low_stock_count] %></td>
+    </tr>
+    <tr>
+      <th>Out-of-stock designs</th>
+      <td><%= @summary[:inventory][:out_of_stock_count] %></td>
+    </tr>
+  </tbody>
+</table>

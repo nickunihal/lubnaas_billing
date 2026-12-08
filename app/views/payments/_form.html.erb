@@ -1,0 +1,87 @@
+<%= form_with model: payment do |f| %>
+  <% if payment.errors.any? %>
+    <div class="errors">
+      <h3><%= pluralize(payment.errors.count, "error") %>
+        prevented this payment from being saved:</h3>
+
+      <ul>
+        <% payment.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :vendor_id %>
+    <%= f.collection_select :vendor_id,
+          Vendor.active.order(:name),
+          :id, :name,
+          { prompt: "Select vendor" },
+          { required: true } %>
+  </div>
+
+  <div>
+    <%= f.label :payment_date %>
+    <%= f.date_field :payment_date, required: true %>
+  </div>
+
+  <div>
+    <%= f.label :amount, "Total Payment Amount" %>
+    <%= f.number_field :amount,
+          min: 0.01, step: 0.01, required: true %>
+  </div>
+
+  <div>
+    <%= f.label :payment_mode %>
+    <%= f.select :payment_mode,
+          Payment::PAYMENT_MODES.map { |mode| [mode.humanize, mode] },
+          { prompt: "Select payment mode" },
+          { required: true } %>
+  </div>
+
+  <div>
+    <%= f.label :reference_number %>
+    <%= f.text_field :reference_number,
+          placeholder: "UPI transaction ID / cheque number" %>
+  </div>
+
+  <hr>
+
+  <h3>Invoice Allocations</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Purchase Invoice</th>
+        <th>Allocation Amount</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <%= f.fields_for :payment_allocations do |allocation_form| %>
+        <tr>
+          <td>
+            <%= allocation_form.collection_select :purchase_invoice_id,
+                  PurchaseInvoice.where(status: "finalized").order(invoice_date: :desc),
+                  :id,
+                  :invoice_number,
+                  { prompt: "Select invoice" } %>
+          </td>
+
+          <td>
+            <%= allocation_form.number_field :amount,
+                  min: 0.01, step: 0.01 %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <div>
+    <%= f.label :notes %>
+    <%= f.text_area :notes %>
+  </div>
+
+  <%= f.submit "Save Payment" %>
+<% end %>

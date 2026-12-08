@@ -1,0 +1,21 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  host: <%= ENV.fetch("PGHOST", "localhost") %>
+  username: nihal
+  password: password
+
+development:
+  <<: *default
+  database: lubnaas_billing_development
+
+test:
+  <<: *default
+  database: lubnaas_billing_test
+
+production:
+  <<: *default
+  database: <%= ENV.fetch("DATABASE_NAME", "lubnaas_billing_production") %>
+  username: <%= ENV.fetch("DATABASE_USERNAME", "lubnaas_billing") %>
+  password: <%= ENV["DATABASE_PASSWORD"] %>

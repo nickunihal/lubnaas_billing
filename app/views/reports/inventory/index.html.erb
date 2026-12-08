@@ -1,0 +1,383 @@
+
+<style>
+  .inventory-report {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 24px;
+    color: #263247;
+    font-family: Arial, sans-serif;
+  }
+
+  .inventory-report,
+  .inventory-report * {
+    box-sizing: border-box;
+  }
+
+  .inventory-report h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  .inventory-report h2 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .inventory-subtitle {
+    color: #788397;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .inventory-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 28px 0 30px;
+  }
+
+  .inventory-summary-card,
+  .inventory-report-card {
+    background: #fff;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .inventory-summary-card {
+    padding: 20px;
+    border-top: 3px solid #526fa9;
+  }
+
+  .inventory-summary-label {
+    color: #788397;
+    font-size: 13px;
+    margin: 0 0 12px;
+  }
+
+  .inventory-summary-value {
+    font-size: 23px;
+    font-weight: 700;
+    margin: 0;
+    color: #263247;
+  }
+
+  .inventory-summary-value.warning {
+    color: #d58a20;
+  }
+
+  .inventory-section-title {
+    margin: 30px 0 15px !important;
+  }
+
+  .inventory-report-card {
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .inventory-card-header {
+    padding: 17px 20px;
+    border-bottom: 1px solid #e5e9f0;
+    background: #fafbfd;
+  }
+
+  .inventory-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .inventory-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .inventory-table th {
+    background: #f5f7fa;
+    color: #5b6679;
+    font-weight: 600;
+    text-align: left;
+    font-size: 13px;
+  }
+
+  .inventory-table th,
+  .inventory-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid #edf0f4;
+  }
+
+  .inventory-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .inventory-table tbody tr:hover {
+    background: #fafbfd;
+  }
+
+  .inventory-table .text-end {
+    text-align: right;
+  }
+
+  .inventory-table .text-muted {
+    color: #8993a4;
+    text-align: center;
+    padding: 25px;
+  }
+
+  .inventory-table .fw-semibold {
+    font-weight: 700;
+  }
+
+  .inventory-number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stock-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .stock-badge.low {
+    background: #fff3df;
+    color: #a96a0a;
+  }
+
+  .stock-badge.available {
+    background: #e8f5ee;
+    color: #18865b;
+  }
+
+  .inventory-note {
+    color: #788397;
+    font-size: 13px;
+    margin: 10px 0 0;
+  }
+
+  @media (max-width: 900px) {
+    .inventory-summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .inventory-report {
+      padding: 20px 12px;
+    }
+
+    .inventory-summary-grid {
+      gap: 10px;
+    }
+
+    .inventory-summary-card {
+      padding: 14px;
+    }
+
+    .inventory-summary-value {
+      font-size: 18px;
+    }
+  }
+</style>
+
+<div class="inventory-report">
+
+  <!-- Page Heading -->
+  <div>
+    <h1>Inventory Report</h1>
+    <p class="inventory-subtitle">
+      Current stock position and inventory valuation
+    </p>
+  </div>
+
+  <!-- Inventory Summary -->
+  <h2 class="inventory-section-title">Inventory Summary</h2>
+
+  <div class="inventory-summary-grid">
+    <div class="inventory-summary-card">
+      <p class="inventory-summary-label">Products with Stock Records</p>
+      <p class="inventory-summary-value">
+        <%= @report[:summary][:product_count] %>
+      </p>
+    </div>
+
+    <div class="inventory-summary-card">
+      <p class="inventory-summary-label">Total Units in Stock</p>
+      <p class="inventory-summary-value">
+        <%= number_with_precision(
+          @report[:summary][:total_quantity],
+          precision: 2,
+          strip_insignificant_zeros: true
+        ) %>
+      </p>
+    </div>
+
+    <div class="inventory-summary-card">
+      <p class="inventory-summary-label">Total Inventory Value</p>
+      <p class="inventory-summary-value">
+        <%= number_to_currency(
+          @report[:summary][:total_stock_value],
+          unit: "₹",
+          precision: 2
+        ) %>
+      </p>
+    </div>
+
+    <div class="inventory-summary-card">
+      <p class="inventory-summary-label">Low Stock Products</p>
+      <p class="inventory-summary-value warning">
+        <%= @report[:summary][:low_stock_count] %>
+      </p>
+    </div>
+  </div>
+
+  <!-- Product-wise Stock -->
+  <div class="inventory-report-card">
+    <div class="inventory-card-header">
+      <h2>Product-wise Stock</h2>
+    </div>
+
+    <div class="inventory-table-wrapper">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th>Design Number</th>
+            <th>Product</th>
+            <th>Category</th>
+            <th class="text-end">Quantity</th>
+            <th class="text-end">Average Cost</th>
+            <th class="text-end">Stock Value</th>
+            <th>Stock Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @report[:items].each do |item| %>
+            <tr>
+              <td><%= item[:design_number] %></td>
+              <td><%= item[:product_name] %></td>
+              <td><%= item[:category].presence || "-" %></td>
+
+              <td class="text-end inventory-number">
+                <%= number_with_precision(
+                  item[:quantity],
+                  precision: 2,
+                  strip_insignificant_zeros: true
+                ) %>
+              </td>
+
+              <td class="text-end inventory-number">
+                <%= number_to_currency(
+                  item[:average_cost],
+                  unit: "₹",
+                  precision: 2
+                ) %>
+              </td>
+
+              <td class="text-end inventory-number fw-semibold">
+                <%= number_to_currency(
+                  item[:stock_value],
+                  unit: "₹",
+                  precision: 2
+                ) %>
+              </td>
+
+              <td>
+                <% if item[:quantity] <= Reports::InventoryReport::LOW_STOCK_THRESHOLD %>
+                  <span class="stock-badge low">Low Stock</span>
+                <% else %>
+                  <span class="stock-badge available">Available</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+
+          <% if @report[:items].empty? %>
+            <tr>
+              <td colspan="7" class="text-muted">
+                No inventory records found.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Low Stock Products -->
+  <div class="inventory-report-card">
+    <div class="inventory-card-header">
+      <h2>Low Stock Products</h2>
+    </div>
+
+    <div class="inventory-table-wrapper">
+      <table class="inventory-table">
+        <thead>
+          <tr>
+            <th>Design Number</th>
+            <th>Product</th>
+            <th>Category</th>
+            <th class="text-end">Available Quantity</th>
+            <th class="text-end">Average Cost</th>
+            <th class="text-end">Stock Value</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @report[:low_stock_items].each do |item| %>
+            <tr>
+              <td><%= item[:design_number] %></td>
+              <td><%= item[:product_name] %></td>
+              <td><%= item[:category].presence || "-" %></td>
+
+              <td class="text-end inventory-number">
+                <span class="stock-badge low">
+                  <%= number_with_precision(
+                    item[:quantity],
+                    precision: 2,
+                    strip_insignificant_zeros: true
+                  ) %>
+                </span>
+              </td>
+
+              <td class="text-end inventory-number">
+                <%= number_to_currency(
+                  item[:average_cost],
+                  unit: "₹",
+                  precision: 2
+                ) %>
+              </td>
+
+              <td class="text-end inventory-number">
+                <%= number_to_currency(
+                  item[:stock_value],
+                  unit: "₹",
+                  precision: 2
+                ) %>
+              </td>
+            </tr>
+          <% end %>
+
+          <% if @report[:low_stock_items].empty? %>
+            <tr>
+              <td colspan="6" class="text-muted">
+                No low-stock products. All products are above the threshold.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="inventory-note">
+    Low stock threshold: <%= Reports::InventoryReport::LOW_STOCK_THRESHOLD %>
+    units or fewer. Inventory value is based on weighted average cost,
+    including GST.
+  </p>
+
+</div>

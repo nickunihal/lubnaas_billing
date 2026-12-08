@@ -1,0 +1,80 @@
+<h1>New Purchase Return</h1>
+
+<p>
+  Original invoice:
+  <strong><%= @purchase_invoice.invoice_number %></strong>
+</p>
+
+<p>
+  Vendor:
+  <strong><%= @purchase_invoice.vendor.name %></strong>
+</p>
+
+<%= form_with model: @purchase_return do |form| %>
+  <% if @purchase_return.errors.any? %>
+    <div>
+      <h3><%= pluralize(@purchase_return.errors.count, "error") %> prevented saving:</h3>
+      <ul>
+        <% @purchase_return.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <%= form.hidden_field :purchase_invoice_id,
+        value: @purchase_invoice.id %>
+
+  <div>
+    <%= form.label :return_number %>
+    <%= form.text_field :return_number, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :return_date %>
+    <%= form.date_field :return_date, required: true %>
+  </div>
+
+  <h3>Products from original invoice</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Design number</th>
+        <th>Product</th>
+        <th>Purchased quantity</th>
+        <th>Return quantity</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <%= form.fields_for :purchase_return_items do |item_form| %>
+        <% invoice_item = @purchase_invoice.purchase_invoice_items.find {
+          |line| line.product_id == item_form.object.product_id
+        } %>
+
+        <tr>
+          <td><%= item_form.object.product.design_number %></td>
+          <td><%= item_form.object.product.name %></td>
+          <td><%= invoice_item.quantity %></td>
+          <td>
+            <%= item_form.hidden_field :product_id %>
+            <%= item_form.number_field :quantity,
+                  min: 0,
+                  step: 0.001,
+                  value: nil %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <div>
+    <%= form.label :notes %>
+    <%= form.text_area :notes %>
+  </div>
+
+  <%= form.submit "Save Draft" %>
+<% end %>
+
+<p><%= link_to "Back", purchase_returns_path %></p>

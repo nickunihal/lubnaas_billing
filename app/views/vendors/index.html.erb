@@ -1,0 +1,61 @@
+
+<h1>Vendors</h1>
+
+<%= link_to "Add Vendor", new_vendor_path %>
+
+<%= form_with url: vendors_path, method: :get do |form| %>
+  <%= form.search_field :q,
+      value: params[:q],
+      placeholder: "Search vendor, GSTIN or phone..." %>
+
+  <%= form.select :status,
+      options_for_select(
+        [["All", ""], ["Active", "active"], ["Inactive", "inactive"]],
+        params[:status]
+      ) %>
+
+  <%= form.submit "Search" %>
+  <%= link_to "Clear", vendors_path %>
+<% end %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>GSTIN</th>
+      <th>Phone</th>
+      <th>Email</th>
+      <th>State</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @vendors.each do |vendor| %>
+      <tr>
+        <td><%= vendor.name %></td>
+        <td><%= vendor.gstin %></td>
+        <td><%= vendor.phone %></td>
+        <td><%= vendor.email %></td>
+        <td><%= vendor.state %></td>
+        <td><%= vendor.status ? "Active" : "Inactive" %></td>
+        <td>
+          <%= link_to "View", vendor_path(vendor) %>
+          <%= link_to "Edit", edit_vendor_path(vendor) %>
+
+          <%= button_to "Delete",
+              vendor_path(vendor),
+              method: :delete,
+              form: { data: { turbo_confirm: "Delete this vendor?" } } %>
+        </td>
+      </tr>
+    <% end %>
+
+    <% if @vendors.empty? %>
+      <tr>
+        <td colspan="7">No vendors found.</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

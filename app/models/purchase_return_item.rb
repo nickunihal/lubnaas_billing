@@ -1,0 +1,10 @@
+class PurchaseReturnItem < ApplicationRecord
+  belongs_to :purchase_return
+  belongs_to :product
+
+  attribute :unit_cost, :decimal, default: 0
+
+  validates :quantity, numericality: { greater_than: 0 }
+  validates :unit_cost, numericality: { greater_than_or_equal_to: 0 }
+  validates :total_amount, numericality: { greater_than_or_equal_to: 0 }
+end

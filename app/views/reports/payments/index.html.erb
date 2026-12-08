@@ -1,0 +1,500 @@
+
+<style>
+  .payment-report {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 24px;
+    color: #263247;
+    font-family: Arial, sans-serif;
+  }
+
+  .payment-report * {
+    box-sizing: border-box;
+  }
+
+  .payment-report h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  .payment-report h2 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .payment-subtitle {
+    color: #788397;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .payment-filter,
+  .payment-card,
+  .payment-summary-card {
+    background: #fff;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .payment-filter {
+    padding: 20px;
+    margin: 28px 0;
+  }
+
+  .payment-filter-form {
+    display: flex;
+    gap: 16px;
+    align-items: end;
+    flex-wrap: wrap;
+  }
+
+  .payment-filter-form label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .payment-filter-form input {
+    display: block;
+    min-width: 190px;
+    padding: 10px 12px;
+    border: 1px solid #d5ddeb;
+    border-radius: 6px;
+  }
+
+  .payment-filter-form button {
+    padding: 11px 22px;
+    border: 0;
+    border-radius: 6px;
+    background: #354f91;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .payment-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin: 16px 0 30px;
+  }
+
+  .payment-summary-card {
+    padding: 20px;
+    border-top: 3px solid #526fa9;
+  }
+
+  .payment-summary-label {
+    color: #788397;
+    font-size: 13px;
+    margin: 0 0 12px;
+  }
+
+  .payment-summary-value {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .payment-summary-value.inflow {
+    color: #18865b;
+  }
+
+  .payment-summary-value.outflow {
+    color: #d94343;
+  }
+
+  .payment-summary-value.credit {
+    color: #a96a0a;
+  }
+
+  .payment-section {
+    margin-bottom: 24px;
+  }
+
+  .payment-card {
+    overflow: hidden;
+  }
+
+  .payment-card-header {
+    padding: 17px 20px;
+    border-bottom: 1px solid #e5e9f0;
+    background: #fafbfd;
+  }
+
+  .payment-card-description {
+    color: #788397;
+    font-size: 13px;
+    margin: 5px 0 0;
+  }
+
+  .payment-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .payment-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .payment-table th {
+    background: #f5f7fa;
+    color: #5b6679;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .payment-table th,
+  .payment-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid #edf0f4;
+  }
+
+  .payment-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .payment-table tbody tr:hover {
+    background: #fafbfd;
+  }
+
+  .payment-table .text-end {
+    text-align: right;
+  }
+
+  .payment-table .empty-row {
+    text-align: center;
+    color: #8993a4;
+    padding: 25px;
+  }
+
+  .payment-amount {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .payment-mode-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 5px;
+    background: #edf2fb;
+    color: #354f91;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .payment-count {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    background: #edf2fb;
+    color: #354f91;
+    font-size: 12px;
+    vertical-align: middle;
+  }
+
+  @media (max-width: 900px) {
+    .payment-summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .payment-report {
+      padding: 20px 12px;
+    }
+
+    .payment-summary-grid {
+      gap: 10px;
+    }
+
+    .payment-summary-card {
+      padding: 14px;
+    }
+
+    .payment-summary-value {
+      font-size: 18px;
+    }
+  }
+</style>
+
+<% summary = @report[:summary] %>
+
+<div class="payment-report">
+
+  <div>
+    <h1>Payment Report</h1>
+    <p class="payment-subtitle">
+      Money received, payments made and return settlements
+    </p>
+  </div>
+
+  <!-- Date Filter -->
+  <div class="payment-filter">
+    <%= form_with url: reports_payments_path,
+                  method: :get,
+                  class: "payment-filter-form" do %>
+
+      <div>
+        <%= label_tag :start_date, "From" %>
+        <%= date_field_tag :start_date, @start_date %>
+      </div>
+
+      <div>
+        <%= label_tag :end_date, "To" %>
+        <%= date_field_tag :end_date, @end_date %>
+      </div>
+
+      <div>
+        <%= submit_tag "Apply Filter" %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Summary -->
+  <h2>Payment Summary</h2>
+
+  <div class="payment-summary-grid">
+
+    <div class="payment-summary-card">
+      <p class="payment-summary-label">Vendor Payments</p>
+      <p class="payment-summary-value outflow">
+        <%= number_to_currency(summary[:vendor_payments], unit: "₹", precision: 2) %>
+      </p>
+      <p class="payment-subtitle">
+        <%= summary[:vendor_payment_count] %> transactions
+      </p>
+    </div>
+
+    <div class="payment-summary-card">
+      <p class="payment-summary-label">Customer Receipts</p>
+      <p class="payment-summary-value inflow">
+        <%= number_to_currency(summary[:customer_receipts], unit: "₹", precision: 2) %>
+      </p>
+      <p class="payment-subtitle">
+        <%= summary[:customer_receipt_count] %> transactions
+      </p>
+    </div>
+
+    <div class="payment-summary-card">
+      <p class="payment-summary-label">Customer Refunds</p>
+      <p class="payment-summary-value outflow">
+        <%= number_to_currency(summary[:customer_refunds], unit: "₹", precision: 2) %>
+      </p>
+      <p class="payment-subtitle">
+        <%= summary[:customer_refund_count] %> transactions
+      </p>
+    </div>
+
+    <div class="payment-summary-card">
+      <p class="payment-summary-label">Vendor Credits</p>
+      <p class="payment-summary-value credit">
+        <%= number_to_currency(summary[:vendor_credits], unit: "₹", precision: 2) %>
+      </p>
+      <p class="payment-subtitle">
+        <%= summary[:vendor_credit_count] %> transactions
+      </p>
+    </div>
+
+  </div>
+
+  <!-- Vendor Payments -->
+  <div class="payment-section payment-card">
+    <div class="payment-card-header">
+      <h2>
+        Vendor Payments
+        <span class="payment-count"><%= summary[:vendor_payment_count] %></span>
+      </h2>
+      <p class="payment-card-description">Money paid to suppliers</p>
+    </div>
+
+    <div class="payment-table-wrapper">
+      <table class="payment-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Vendor</th>
+            <th>Payment Mode</th>
+            <th>Reference Number</th>
+            <th class="text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @report[:vendor_payments].each do |payment| %>
+            <tr>
+              <td><%= payment.payment_date.strftime("%d-%m-%Y") %></td>
+              <td><%= payment.vendor.name %></td>
+              <td>
+                <span class="payment-mode-badge">
+                  <%= payment.payment_mode.titleize %>
+                </span>
+              </td>
+              <td><%= payment.reference_number.presence || "-" %></td>
+              <td class="text-end payment-amount">
+                <%= number_to_currency(payment.amount, unit: "₹", precision: 2) %>
+              </td>
+            </tr>
+          <% end %>
+
+          <% if @report[:vendor_payments].empty? %>
+            <tr>
+              <td colspan="5" class="empty-row">No vendor payments found.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Customer Receipts -->
+  <div class="payment-section payment-card">
+    <div class="payment-card-header">
+      <h2>
+        Customer Receipts
+        <span class="payment-count"><%= summary[:customer_receipt_count] %></span>
+      </h2>
+      <p class="payment-card-description">Money received from customers</p>
+    </div>
+
+    <div class="payment-table-wrapper">
+      <table class="payment-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Payment Mode</th>
+            <th>Reference Number</th>
+            <th class="text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @report[:customer_receipts].each do |payment| %>
+            <tr>
+              <td><%= payment.payment_date.strftime("%d-%m-%Y") %></td>
+              <td><%= payment.customer.name %></td>
+              <td>
+                <span class="payment-mode-badge">
+                  <%= payment.payment_mode.titleize %>
+                </span>
+              </td>
+              <td><%= payment.reference_number.presence || "-" %></td>
+              <td class="text-end payment-amount">
+                <%= number_to_currency(payment.amount, unit: "₹", precision: 2) %>
+              </td>
+            </tr>
+          <% end %>
+
+          <% if @report[:customer_receipts].empty? %>
+            <tr>
+              <td colspan="5" class="empty-row">No customer receipts found.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Customer Refunds -->
+  <div class="payment-section payment-card">
+    <div class="payment-card-header">
+      <h2>
+        Customer Refunds
+        <span class="payment-count"><%= summary[:customer_refund_count] %></span>
+      </h2>
+      <p class="payment-card-description">Money refunded to customers for sales returns</p>
+    </div>
+
+    <div class="payment-table-wrapper">
+      <table class="payment-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Return Number</th>
+            <th>Customer</th>
+            <th>Payment Mode</th>
+            <th>Reference Number</th>
+            <th class="text-end">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @report[:customer_refunds].each do |settlement| %>
+            <tr>
+              <td><%= settlement.settlement_date.strftime("%d-%m-%Y") %></td>
+              <td><%= settlement.sales_return.return_number %></td>
+              <td><%= settlement.sales_return.customer.name %></td>
+              <td>
+                <span class="payment-mode-badge">
+                  <%= settlement.payment_mode.titleize %>
+                </span>
+              </td>
+              <td><%= settlement.reference_number.presence || "-" %></td>
+              <td class="text-end payment-amount">
+                <%= number_to_currency(settlement.amount, unit: "₹", precision: 2) %>
+              </td>
+            </tr>
+          <% end %>
+
+          <% if @report[:customer_refunds].empty? %>
+            <tr>
+              <td colspan="6" class="empty-row">No customer refunds found.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Vendor Credits -->
+  <div class="payment-section payment-card">
+    <div class="payment-card-header">
+      <h2>
+        Vendor Credits
+        <span class="payment-count"><%= summary[:vendor_credit_count] %></span>
+      </h2>
+      <p class="payment-card-description">Credit owed by vendors for purchase returns; not cash received</p>
+    </div>
+
+    <div class="payment-table-wrapper">
+      <table class="payment-table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Return Number</th>
+            <th>Vendor</th>
+            <th>Reference Number</th>
+            <th class="text-end">Credit Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @report[:vendor_credits].each do |settlement| %>
+            <tr>
+              <td><%= settlement.settlement_date.strftime("%d-%m-%Y") %></td>
+              <td><%= settlement.purchase_return.return_number %></td>
+              <td><%= settlement.purchase_return.vendor.name %></td>
+              <td><%= settlement.reference_number.presence || "-" %></td>
+              <td class="text-end payment-amount">
+                <%= number_to_currency(settlement.amount, unit: "₹", precision: 2) %>
+              </td>
+            </tr>
+          <% end %>
+
+          <% if @report[:vendor_credits].empty? %>
+            <tr>
+              <td colspan="5" class="empty-row">No vendor credits found.</td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

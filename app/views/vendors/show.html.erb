@@ -1,0 +1,15 @@
+<h1>Vendor Details</h1>
+
+<p><strong>Name:</strong> <%= @vendor.name %></p>
+<p><strong>GSTIN:</strong> <%= @vendor.gstin %></p>
+<p><strong>PAN:</strong> <%= @vendor.pan_number %></p>
+<p><strong>Phone:</strong> <%= @vendor.phone %></p>
+<p><strong>Email:</strong> <%= @vendor.email %></p>
+<p><strong>Address:</strong> <%= @vendor.address %></p>
+<p><strong>State:</strong> <%= @vendor.state %></p>
+<p><strong>State Code:</strong> <%= @vendor.state_code %></p>
+<p><strong>Pincode:</strong> <%= @vendor.pincode %></p>
+<p><strong>Status:</strong> <%= @vendor.status ? "Active" : "Inactive" %></p>
+
+<%= link_to "Edit", edit_vendor_path(@vendor) %>
+<%= link_to "Back to Vendors", vendors_path %>

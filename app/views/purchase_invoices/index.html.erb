@@ -1,0 +1,30 @@
+<h1>Purchase Invoices</h1>
+
+<%= link_to "New Purchase Invoice", new_purchase_invoice_path,
+            class: "btn btn-primary" %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Invoice Number</th>
+      <th>Vendor</th>
+      <th>Invoice Date</th>
+      <th>Status</th>
+      <th>Total</th>
+      <th></th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @purchase_invoices.each do |invoice| %>
+      <tr>
+        <td><%= invoice.invoice_number %></td>
+        <td><%= invoice.vendor.name %></td>
+        <td><%= invoice.invoice_date %></td>
+        <td><%= invoice.status.humanize %></td>
+        <td><%= number_to_currency(invoice.grand_total, unit: "₹") %></td>
+        <td><%= link_to "View", purchase_invoice_path(invoice) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

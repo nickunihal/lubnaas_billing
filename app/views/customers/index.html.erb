@@ -1,0 +1,67 @@
+
+<h1>Customers</h1>
+
+<%= link_to "Add Customer", new_customer_path %>
+
+<%= form_with url: customers_path, method: :get do |form| %>
+  <%= form.search_field :q,
+      value: params[:q],
+      placeholder: "Search name, GSTIN or phone..." %>
+
+  <%= form.select :customer_type,
+      options_for_select(
+        [["All Types", ""], ["Retail", "retail"], ["Wholesale", "wholesale"]],
+        params[:customer_type]
+      ) %>
+
+  <%= form.select :status,
+      options_for_select(
+        [["All Statuses", ""], ["Active", "active"], ["Inactive", "inactive"]],
+        params[:status]
+      ) %>
+
+  <%= form.submit "Search" %>
+  <%= link_to "Clear", customers_path %>
+<% end %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Type</th>
+      <th>GSTIN</th>
+      <th>Phone</th>
+      <th>City</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @customers.each do |customer| %>
+      <tr>
+        <td><%= customer.name %></td>
+        <td><%= customer.customer_type.titleize %></td>
+        <td><%= customer.gstin %></td>
+        <td><%= customer.phone %></td>
+        <td><%= customer.city %></td>
+        <td><%= customer.status ? "Active" : "Inactive" %></td>
+        <td>
+          <%= link_to "View", customer_path(customer) %>
+          <%= link_to "Edit", edit_customer_path(customer) %>
+
+          <%= button_to "Delete",
+              customer_path(customer),
+              method: :delete,
+              form: { data: { turbo_confirm: "Delete this customer?" } } %>
+        </td>
+      </tr>
+    <% end %>
+
+    <% if @customers.empty? %>
+      <tr>
+        <td colspan="7">No customers found.</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

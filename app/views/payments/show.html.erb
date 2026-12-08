@@ -1,0 +1,64 @@
+<h1>Vendor Payment</h1>
+
+<p>
+  <strong>Vendor:</strong>
+  <%= @payment.vendor.name %>
+</p>
+
+<p>
+  <strong>Payment Date:</strong>
+  <%= @payment.payment_date %>
+</p>
+
+<p>
+  <strong>Payment Amount:</strong>
+  <%= number_to_currency(@payment.amount, unit: "₹") %>
+</p>
+
+<p>
+  <strong>Payment Mode:</strong>
+  <%= @payment.payment_mode.humanize %>
+</p>
+
+<p>
+  <strong>Reference:</strong>
+  <%= @payment.reference_number %>
+</p>
+
+<h3>Allocations</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>Invoice</th>
+      <th>Invoice Total</th>
+      <th>Allocated Amount</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @payment.payment_allocations.includes(:purchase_invoice).each do |allocation| %>
+      <tr>
+        <td>
+          <%= link_to allocation.purchase_invoice.invoice_number,
+                purchase_invoice_path(allocation.purchase_invoice) %>
+        </td>
+
+        <td>
+          <%= number_to_currency(allocation.purchase_invoice.grand_total, unit: "₹") %>
+        </td>
+
+        <td>
+          <%= number_to_currency(allocation.amount, unit: "₹") %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p>
+  <strong>Unallocated Amount:</strong>
+  <%= number_to_currency(@payment.unallocated_amount, unit: "₹") %>
+</p>
+
+<%= link_to "Back to Payments", payments_path %>

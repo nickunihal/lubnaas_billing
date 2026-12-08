@@ -1,0 +1,16 @@
+<h1>Customer Details</h1>
+
+<p><strong>Name:</strong> <%= @customer.name %></p>
+<p><strong>Type:</strong> <%= @customer.customer_type.titleize %></p>
+<p><strong>GSTIN:</strong> <%= @customer.gstin %></p>
+<p><strong>Phone:</strong> <%= @customer.phone %></p>
+<p><strong>Email:</strong> <%= @customer.email %></p>
+<p><strong>Address:</strong> <%= @customer.address %></p>
+<p><strong>City:</strong> <%= @customer.city %></p>
+<p><strong>State:</strong> <%= @customer.state %></p>
+<p><strong>State Code:</strong> <%= @customer.state_code %></p>
+<p><strong>Pincode:</strong> <%= @customer.pincode %></p>
+<p><strong>Status:</strong> <%= @customer.status ? "Active" : "Inactive" %></p>
+
+<%= link_to "Edit", edit_customer_path(@customer) %>
+<%= link_to "Back to Customers", customers_path %>

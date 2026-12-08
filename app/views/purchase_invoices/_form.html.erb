@@ -1,0 +1,108 @@
+<%= form_with model: purchase_invoice do |f| %>
+  <% if purchase_invoice.errors.any? %>
+    <div class="errors">
+      <h3><%= pluralize(purchase_invoice.errors.count, "error") %>
+          prevented this invoice from being saved:</h3>
+
+      <ul>
+        <% purchase_invoice.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= f.label :invoice_number, "Internal Invoice Number" %>
+    <%= f.text_field :invoice_number, required: true %>
+  </div>
+
+  <div>
+    <%= f.label :vendor_id %>
+    <%= f.collection_select :vendor_id,
+          Vendor.active.order(:name),
+          :id, :name,
+          { prompt: "Select vendor" },
+          { required: true } %>
+  </div>
+
+  <div>
+    <%= f.label :supplier_invoice_number %>
+    <%= f.text_field :supplier_invoice_number %>
+  </div>
+
+  <div>
+    <%= f.label :invoice_date %>
+    <%= f.date_field :invoice_date, required: true %>
+  </div>
+
+  <div>
+    <%= f.label :place_of_supply_state_code %>
+    <%= f.text_field :place_of_supply_state_code,
+          placeholder: "Example: 29 (Karnataka)" %>
+  </div>
+
+  <div>
+    <%= f.label :notes %>
+    <%= f.text_area :notes %>
+  </div>
+
+  <hr>
+
+  <h3>Products</h3>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Quantity</th>
+        <th>Unit Price (Including GST)</th>
+        <th>Discount</th>
+        <th>Remove</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <%= f.fields_for :purchase_invoice_items do |item_form| %>
+        <tr>
+          <td>
+            <%= item_form.collection_select :product_id,
+                  Product.active.order(:design_number),
+                  :id,
+                  :design_number,
+                  { prompt: "Select design" } %>
+          </td>
+
+          <td>
+            <%= item_form.number_field :quantity,
+                  min: 0.001, step: 0.001 %>
+          </td>
+
+          <td>
+            <%= item_form.number_field :unit_price,
+                  min: 0, step: 0.01 %>
+          </td>
+
+          <td>
+            <%= item_form.number_field :discount_amount,
+                  min: 0, step: 0.01,
+                  value: item_form.object.discount_amount || 0 %>
+          </td>
+
+          <td>
+            <% if item_form.object.persisted? %>
+              <%= item_form.check_box :_destroy %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <p>
+    Enter the purchase price per unit inclusive of GST.
+    Leave unused product rows blank.
+  </p>
+
+  <%= f.submit "Save Draft" %>
+<% end %>

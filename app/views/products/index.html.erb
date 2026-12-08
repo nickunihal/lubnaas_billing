@@ -1,0 +1,67 @@
+
+<h1>Products</h1>
+
+<%= link_to "Add Product", new_product_path %>
+
+<%= form_with url: products_path, method: :get do |form| %>
+  <%= form.search_field :q,
+      value: params[:q],
+      placeholder: "Search design number or name..." %>
+
+  <%= form.select :status,
+      options_for_select(
+        [["All", ""], ["Active", "active"], ["Inactive", "inactive"]],
+        params[:status]
+      ) %>
+
+  <%= form.submit "Search" %>
+  <%= link_to "Clear", products_path %>
+<% end %>
+
+<table>
+  <thead>
+    <tr>
+      <th>Image</th>
+      <th>Design Number</th>
+      <th>Name</th>
+      <th>Category</th>
+      <th>GST</th>
+      <th>Wholesale Price</th>
+      <th>Retail Price</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <% @products.each do |product| %>
+      <tr>
+        <td>
+          <% if product.image.attached? %>
+            <%= image_tag product.image, width: 60 %>
+          <% end %>
+        </td>
+        <td><%= product.design_number %></td>
+        <td><%= product.name %></td>
+        <td><%= product.category %></td>
+        <td><%= number_to_percentage(product.gst_rate, precision: 2) %></td>
+        <td><%= number_to_currency(product.default_wholesale_price, unit: "₹") %></td>
+        <td><%= number_to_currency(product.default_retail_price, unit: "₹") %></td>
+        <td><%= product.status ? "Active" : "Inactive" %></td>
+        <td>
+          <%= link_to "View", product_path(product) %>
+          <%= link_to "Edit", edit_product_path(product) %>
+          <%= button_to "Delete", product_path(product),
+              method: :delete,
+              form: { data: { turbo_confirm: "Delete this product?" } } %>
+        </td>
+      </tr>
+    <% end %>
+
+    <% if @products.empty? %>
+      <tr>
+        <td colspan="9">No products found.</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

@@ -1,0 +1,68 @@
+
+<aside class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-950 text-white transition-transform duration-200 -translate-x-full lg:translate-x-0"
+       data-sidebar-target="panel">
+
+  <div class="flex h-16 items-center gap-3 border-b border-white/10 px-6">
+    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-500 font-bold text-white">
+      L
+    </div>
+    <div>
+      <h1 class="text-sm font-semibold tracking-wide">LUBNAAS</h1>
+      <p class="text-xs text-slate-400">Billing & Inventory</p>
+    </div>
+  </div>
+
+  <% nav_groups = [
+    ["OVERVIEW", [
+      ["Dashboard", dashboard_path],
+    ]],
+    ["MANAGEMENT", [
+      ["Products", products_path],
+      ["Inventory", inventory_index_path],
+      ["Purchase Invoices", purchase_invoices_path],
+      ["Purchase Returns", purchase_returns_path],
+    ]],
+    ["CONTACTS", [
+      ["Customers", customers_path],
+      ["Vendors", vendors_path],
+    ]],
+    ["FINANCE & REPORTS", [
+      ["Payments", payments_path],
+      ["Sales Report", reports_sales_path],
+      ["Purchase Report", reports_purchases_path],
+      ["Inventory Report", reports_inventory_path],
+      ["Payment Report", reports_payments_path],
+      ["GST Report", reports_gst_path],
+    ]]
+  ] %>
+
+  <nav class="flex-1 space-y-7 overflow-y-auto px-4 py-6">
+    <% nav_groups.each do |group, items| %>
+      <div>
+        <p class="mb-3 px-3 text-[10px] font-semibold tracking-[0.15em] text-slate-500">
+          <%= group %>
+        </p>
+
+        <div class="space-y-1">
+          <% items.each do |label, path| %>
+            <% active = request.path.start_with?(path) && path != root_path %>
+            <%= link_to path,
+                class: "flex items-center rounded-lg px-3 py-2.5 text-sm transition #{active ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-950/30' : 'text-slate-400 hover:bg-white/5 hover:text-white'}" do %>
+              <span><%= label %></span>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+  </nav>
+
+  <div class="border-t border-white/10 p-4">
+    <p class="text-xs text-slate-500">Lubnaas Billing System</p>
+    <p class="mt-1 text-xs text-slate-400">Version 1.0</p>
+  </div>
+</aside>
+
+<div class="fixed inset-0 z-30 hidden bg-slate-950/50 lg:hidden"
+     data-sidebar-target="backdrop"
+     data-action="click->sidebar#close">
+</div>

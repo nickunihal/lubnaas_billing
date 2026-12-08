@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>
+      <%= content_for?(:page_title) ? "#{yield(:page_title)} | Lubnaas" : "Lubnaas | Billing & Inventory" %>
+    </title>
+
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
+
+    <div data-controller="sidebar" class="min-h-screen">
+      <%= render "layouts/sidebar" %>
+
+      <div class="min-h-screen lg:pl-64">
+        <%= render "shared/header" %>
+
+        <main class="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+
+  </body>
+</html>

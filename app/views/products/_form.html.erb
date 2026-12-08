@@ -1,0 +1,74 @@
+
+<%= form_with model: @product do |form| %>
+  <% if @product.errors.any? %>
+    <div class="error-messages">
+      <h3><%= pluralize(@product.errors.count, "error") %> prevented saving:</h3>
+      <ul>
+        <% @product.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :design_number, "Design Number" %>
+    <%= form.text_field :design_number, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :name, "Product Name" %>
+    <%= form.text_field :name, required: true %>
+  </div>
+
+  <div>
+    <%= form.label :category %>
+    <%= form.text_field :category %>
+  </div>
+
+  <div>
+    <%= form.label :description %>
+    <%= form.text_area :description %>
+  </div>
+
+  <div>
+    <%= form.label :hsn_code, "HSN Code" %>
+    <%= form.text_field :hsn_code %>
+  </div>
+
+  <div>
+    <%= form.label :gst_rate, "GST Rate (%)" %>
+    <%= form.number_field :gst_rate, step: 0.01, min: 0, max: 100 %>
+  </div>
+
+  <div>
+    <%= form.label :default_wholesale_price, "Wholesale Price (₹)" %>
+    <%= form.number_field :default_wholesale_price, step: 0.01, min: 0 %>
+  </div>
+
+  <div>
+    <%= form.label :default_retail_price, "Retail Price (₹)" %>
+    <%= form.number_field :default_retail_price, step: 0.01, min: 0 %>
+  </div>
+
+  <div>
+    <%= form.label :image, "Product Image" %>
+    <%= form.file_field :image, accept: "image/*" %>
+
+    <% if @product.image.attached? %>
+      <p>Current image:</p>
+      <%= image_tag @product.image, width: 150 %>
+    <% end %>
+  </div>
+
+  <div>
+    <%= form.label :status %>
+    <%= form.check_box :status %>
+    Active
+  </div>
+
+  <div>
+    <%= form.submit %>
+    <%= link_to "Cancel", products_path %>
+  </div>
+<% end %>

@@ -1,0 +1,457 @@
+
+<style>
+  .sales-report {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 24px;
+    color: #263247;
+    font-family: Arial, sans-serif;
+  }
+
+  .sales-report,
+  .sales-report * {
+    box-sizing: border-box;
+  }
+
+  .sales-report h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  .sales-report h2 {
+    font-size: 19px;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .report-subtitle {
+    color: #788397;
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .report-filter,
+  .report-card,
+  .summary-card {
+    background: #fff;
+    border: 1px solid #e5e9f0;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+
+  .report-filter {
+    padding: 20px;
+    margin: 26px 0 30px;
+  }
+
+  .filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 16px;
+  }
+
+  .filter-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+  }
+
+  .filter-field input {
+    display: block;
+    min-width: 190px;
+    padding: 10px 12px;
+    border: 1px solid #d8deea;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #fff;
+  }
+
+  .report-button {
+    background: #334e8c;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 22px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .report-button:hover {
+    background: #263d73;
+  }
+
+  .report-section-title {
+    margin: 30px 0 15px !important;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  .summary-card {
+    padding: 20px;
+    border-top: 3px solid #526fa9;
+  }
+
+  .summary-label {
+    color: #788397;
+    font-size: 13px;
+    margin: 0 0 12px;
+  }
+
+  .summary-value {
+    font-size: 23px;
+    font-weight: 700;
+    margin: 0;
+    color: #263247;
+  }
+
+  .summary-value.negative {
+    color: #d34b4b;
+  }
+
+  .summary-value.positive {
+    color: #18865b;
+  }
+
+  .report-card {
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .report-card-header {
+    padding: 17px 20px;
+    border-bottom: 1px solid #e5e9f0;
+    background: #fafbfd;
+  }
+
+  .report-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .report-table th {
+    background: #f5f7fa;
+    color: #5b6679;
+    font-weight: 600;
+    text-align: left;
+    font-size: 13px;
+  }
+
+  .report-table th,
+  .report-table td {
+    padding: 14px 18px;
+    border-bottom: 1px solid #edf0f4;
+  }
+
+  .report-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .report-table tbody tr:hover {
+    background: #fafbfd;
+  }
+
+  .report-table .text-end {
+    text-align: right;
+  }
+
+  .report-table .text-danger {
+    color: #d34b4b;
+  }
+
+  .report-table .text-muted {
+    color: #8993a4;
+    text-align: center;
+    padding: 25px;
+  }
+
+  .report-badge {
+    display: inline-block;
+    background: #edf1fa;
+    color: #334e8c;
+    padding: 5px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .report-number {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 900px) {
+    .summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .sales-report {
+      padding: 20px 12px;
+    }
+
+    .summary-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .summary-card {
+      padding: 14px;
+    }
+
+    .summary-value {
+      font-size: 18px;
+    }
+
+    .filter-fields {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .filter-field input {
+      width: 100%;
+    }
+
+    .report-button {
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="sales-report">
+
+  <!-- Page Heading -->
+  <div>
+    <h1>Sales Report</h1>
+    <p class="report-subtitle">Sales performance and returns</p>
+  </div>
+
+  <!-- Date Filter -->
+  <div class="report-filter">
+    <%= form_with url: reports_sales_path, method: :get do %>
+      <div class="filter-fields">
+        <div class="filter-field">
+          <%= label_tag :start_date, "From" %>
+          <%= date_field_tag :start_date, @start_date %>
+        </div>
+
+        <div class="filter-field">
+          <%= label_tag :end_date, "To" %>
+          <%= date_field_tag :end_date, @end_date %>
+        </div>
+
+        <div>
+          <%= submit_tag "Apply Filter", class: "report-button" %>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Sales Summary -->
+  <h2 class="report-section-title">Sales Summary</h2>
+
+  <div class="summary-grid">
+    <div class="summary-card">
+      <p class="summary-label">Invoice Count</p>
+      <p class="summary-value">
+        <%= @report[:summary][:invoice_count] %>
+      </p>
+    </div>
+
+    <div class="summary-card">
+      <p class="summary-label">Gross Sales</p>
+      <p class="summary-value">
+        <%= number_to_currency(@report[:summary][:gross_sales],
+                               unit: "₹", precision: 2) %>
+      </p>
+    </div>
+
+    <div class="summary-card">
+      <p class="summary-label">Sales Returns</p>
+      <p class="summary-value negative">
+        <%= number_to_currency(@report[:summary][:sales_returns],
+                               unit: "₹", precision: 2) %>
+      </p>
+    </div>
+
+    <div class="summary-card">
+      <p class="summary-label">Net Sales</p>
+      <p class="summary-value positive">
+        <%= number_to_currency(@report[:summary][:net_sales],
+                               unit: "₹", precision: 2) %>
+      </p>
+    </div>
+  </div>
+
+  <!-- Invoice-wise Sales -->
+  <div class="report-card">
+    <div class="report-card-header">
+      <h2>Invoice-wise Sales</h2>
+    </div>
+
+    <div class="report-table-wrapper">
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>Invoice Number</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Type</th>
+            <th class="text-end">Total</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @report[:invoices].each do |invoice| %>
+            <tr>
+              <td><%= invoice.invoice_number %></td>
+              <td><%= invoice.invoice_date.strftime("%d-%m-%Y") %></td>
+              <td><%= invoice.customer_name_snapshot %></td>
+              <td>
+                <span class="report-badge">
+                  <%= invoice.invoice_type.titleize %>
+                </span>
+              </td>
+              <td class="text-end report-number">
+                <%= number_to_currency(invoice.grand_total,
+                                       unit: "₹", precision: 2) %>
+              </td>
+            </tr>
+          <% end %>
+
+          <% if @report[:invoices].empty? %>
+            <tr>
+              <td colspan="5" class="text-muted">
+                No sales invoices found for this period.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Sales Returns -->
+  <div class="report-card">
+    <div class="report-card-header">
+      <h2>Sales Returns</h2>
+    </div>
+
+    <div class="report-table-wrapper">
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>Return Number</th>
+            <th>Date</th>
+            <th>Original Invoice</th>
+            <th>Customer</th>
+            <th class="text-end">Return Amount</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @report[:returns].each do |sales_return| %>
+            <tr>
+              <td><%= sales_return.return_number %></td>
+              <td><%= sales_return.return_date.strftime("%d-%m-%Y") %></td>
+              <td><%= sales_return.sales_invoice.invoice_number %></td>
+              <td><%= sales_return.customer.name %></td>
+              <td class="text-end text-danger report-number">
+                <%= number_to_currency(sales_return.total_amount,
+                                       unit: "₹", precision: 2) %>
+              </td>
+            </tr>
+          <% end %>
+
+          <% if @report[:returns].empty? %>
+            <tr>
+              <td colspan="5" class="text-muted">
+                No sales returns found for this period.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Product-wise Sales -->
+  <div class="report-card">
+    <div class="report-card-header">
+      <h2>Product-wise Sales</h2>
+    </div>
+
+    <div class="report-table-wrapper">
+      <table class="report-table">
+        <thead>
+          <tr>
+            <th>Design Number</th>
+            <th>Product</th>
+            <th class="text-end">Qty Sold</th>
+            <th class="text-end">Qty Returned</th>
+            <th class="text-end">Net Qty</th>
+            <th class="text-end">Gross Sales</th>
+            <th class="text-end">Returns</th>
+            <th class="text-end">Net Sales</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <% @report[:product_wise].each do |item| %>
+            <tr>
+              <td><%= item[:design_number] %></td>
+              <td><%= item[:product_name] %></td>
+              <td class="text-end report-number">
+                <%= item[:quantity_sold] %>
+              </td>
+              <td class="text-end report-number">
+                <%= item[:quantity_returned] %>
+              </td>
+              <td class="text-end report-number">
+                <strong><%= item[:net_quantity] %></strong>
+              </td>
+              <td class="text-end report-number">
+                <%= number_to_currency(item[:gross_sales],
+                                       unit: "₹", precision: 2) %>
+              </td>
+              <td class="text-end text-danger report-number">
+                <%= number_to_currency(item[:sales_returns],
+                                       unit: "₹", precision: 2) %>
+              </td>
+              <td class="text-end report-number">
+                <strong>
+                  <%= number_to_currency(item[:net_sales],
+                                         unit: "₹", precision: 2) %>
+                </strong>
+              </td>
+            </tr>
+          <% end %>
+
+          <% if @report[:product_wise].empty? %>
+            <tr>
+              <td colspan="8" class="text-muted">
+                No product sales found for this period.
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

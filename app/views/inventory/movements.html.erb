@@ -1,0 +1,51 @@
+<div class="container">
+  <h1>Stock Movements</h1>
+
+  <p>
+    <strong>Design:</strong>
+    <%= @product.design_number %>
+  </p>
+
+  <p>
+    <strong>Product:</strong>
+    <%= @product.name %>
+  </p>
+
+  <%= link_to "Back to Inventory", inventory_index_path %>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Type</th>
+        <th>Direction</th>
+        <th>Quantity</th>
+        <th>Unit Cost</th>
+        <th>Total Value</th>
+        <th>Reference</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <% @movements.each do |movement| %>
+        <tr>
+          <td><%= l(movement.occurred_at, format: :short) %></td>
+          <td><%= movement.movement_type.titleize %></td>
+          <td><%= movement.direction.upcase %></td>
+          <td><%= number_with_precision(movement.quantity, precision: 3, strip_insignificant_zeros: true) %></td>
+          <td><%= number_to_currency(movement.unit_cost, unit: "₹") %></td>
+          <td><%= number_to_currency(movement.total_value, unit: "₹") %></td>
+          <td>
+            <%= "#{movement.reference_type} ##{movement.reference_id}" %>
+          </td>
+        </tr>
+      <% end %>
+
+      <% if @movements.empty? %>
+        <tr>
+          <td colspan="7">No stock movements found.</td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

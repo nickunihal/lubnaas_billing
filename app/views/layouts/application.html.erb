@@ -23,8 +23,24 @@
         <%= render "shared/header" %>
 
         <main class="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
+
+          <% if flash[:notice].present? %>
+            <div class="mb-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+              <span class="font-bold">✓</span>
+              <p><%= flash[:notice] %></p>
+            </div>
+          <% end %>
+
+          <% if flash[:alert].present? %>
+            <div class="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+              <span class="font-bold">!</span>
+              <p><%= flash[:alert] %></p>
+            </div>
+          <% end %>
+
           <%= yield %>
         </main>
+
       </div>
     </div>
 

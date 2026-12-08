@@ -1,9 +1,12 @@
 
-<%= form_with model: @product do |form| %>
+<%= form_with model: @product, class: "space-y-6" do |form| %>
+
   <% if @product.errors.any? %>
-    <div class="error-messages">
-      <h3><%= pluralize(@product.errors.count, "error") %> prevented saving:</h3>
-      <ul>
+    <div class="rounded-lg border border-rose-200 bg-rose-50 p-4">
+      <h3 class="font-semibold text-rose-800">
+        <%= pluralize(@product.errors.count, "error") %> prevented saving
+      </h3>
+      <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-rose-700">
         <% @product.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
@@ -11,64 +14,143 @@
     </div>
   <% end %>
 
-  <div>
-    <%= form.label :design_number, "Design Number" %>
-    <%= form.text_field :design_number, required: true %>
+  <!-- Basic information -->
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-100 px-6 py-4">
+      <h2 class="font-semibold text-slate-900">Basic Information</h2>
+      <p class="mt-1 text-xs text-slate-500">Enter the dress design details.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 p-6 md:grid-cols-2">
+
+      <div>
+        <%= form.label :design_number, "Design Number",
+            class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.text_field :design_number, required: true,
+            placeholder: "e.g. LD-001",
+            class: "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+        <p class="mt-1 text-xs text-slate-500">Unique identifier for this design.</p>
+      </div>
+
+      <div>
+        <%= form.label :name, "Product Name",
+            class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.text_field :name, required: true,
+            placeholder: "e.g. Women's Designer Dress",
+            class: "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= form.label :category,
+            class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.text_field :category,
+            placeholder: "e.g. Kurti, Gown, Suit",
+            class: "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= form.label :hsn_code, "HSN Code",
+            class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.text_field :hsn_code,
+            placeholder: "Enter HSN code",
+            class: "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div class="md:col-span-2">
+        <%= form.label :description,
+            class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.text_area :description, rows: 3,
+            placeholder: "Add product description...",
+            class: "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Pricing and GST -->
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-100 px-6 py-4">
+      <h2 class="font-semibold text-slate-900">Pricing & Tax</h2>
+      <p class="mt-1 text-xs text-slate-500">Set selling prices and applicable GST rate.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 p-6 md:grid-cols-3">
+
+      <div>
+        <%= form.label :gst_rate, "GST Rate (%)",
+            class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.number_field :gst_rate, step: 0.01, min: 0, max: 100,
+            class: "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= form.label :default_wholesale_price, "Wholesale Price (₹)",
+            class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.number_field :default_wholesale_price, step: 0.01, min: 0,
+            placeholder: "0.00",
+            class: "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= form.label :default_retail_price, "Retail Price (₹)",
+            class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= form.number_field :default_retail_price, step: 0.01, min: 0,
+            placeholder: "0.00",
+            class: "w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Product image and status -->
+  <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-100 px-6 py-4">
+      <h2 class="font-semibold text-slate-900">Image & Availability</h2>
+      <p class="mt-1 text-xs text-slate-500">Upload a design image and manage its status.</p>
+    </div>
+
+    <div class="space-y-5 p-6">
+
+      <div>
+        <%= form.label :image, "Product Image",
+            class: "mb-2 block text-sm font-medium text-slate-700" %>
+
+        <% if @product.image.attached? %>
+          <div class="mb-3">
+            <%= image_tag @product.image,
+                class: "h-36 w-36 rounded-xl border border-slate-200 object-cover" %>
+            <p class="mt-1 text-xs text-slate-500">Current product image</p>
+          </div>
+        <% end %>
+
+        <%= form.file_field :image, accept: "image/*",
+            class: "block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-4 file:py-2.5 file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100" %>
+        <p class="mt-2 text-xs text-slate-500">Upload an image of the dress design.</p>
+      </div>
+
+      <div class="rounded-lg bg-slate-50 p-4">
+        <label class="flex cursor-pointer items-center gap-3">
+          <%= form.check_box :status,
+              class: "h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" %>
+          <span>
+            <span class="block text-sm font-semibold text-slate-800">Active Product</span>
+            <span class="mt-1 block text-xs text-slate-500">
+              Make this product available for purchase and sales operations.
+            </span>
+          </span>
+        </label>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Actions -->
+  <div class="flex flex-wrap items-center justify-end gap-3">
+    <%= link_to "Cancel", products_path,
+        class: "rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+
+    <%= form.submit(@product.new_record? ? "Create Product" : "Save Changes",
+        class: "cursor-pointer rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700") %>
   </div>
 
-  <div>
-    <%= form.label :name, "Product Name" %>
-    <%= form.text_field :name, required: true %>
-  </div>
-
-  <div>
-    <%= form.label :category %>
-    <%= form.text_field :category %>
-  </div>
-
-  <div>
-    <%= form.label :description %>
-    <%= form.text_area :description %>
-  </div>
-
-  <div>
-    <%= form.label :hsn_code, "HSN Code" %>
-    <%= form.text_field :hsn_code %>
-  </div>
-
-  <div>
-    <%= form.label :gst_rate, "GST Rate (%)" %>
-    <%= form.number_field :gst_rate, step: 0.01, min: 0, max: 100 %>
-  </div>
-
-  <div>
-    <%= form.label :default_wholesale_price, "Wholesale Price (₹)" %>
-    <%= form.number_field :default_wholesale_price, step: 0.01, min: 0 %>
-  </div>
-
-  <div>
-    <%= form.label :default_retail_price, "Retail Price (₹)" %>
-    <%= form.number_field :default_retail_price, step: 0.01, min: 0 %>
-  </div>
-
-  <div>
-    <%= form.label :image, "Product Image" %>
-    <%= form.file_field :image, accept: "image/*" %>
-
-    <% if @product.image.attached? %>
-      <p>Current image:</p>
-      <%= image_tag @product.image, width: 150 %>
-    <% end %>
-  </div>
-
-  <div>
-    <%= form.label :status %>
-    <%= form.check_box :status %>
-    Active
-  </div>
-
-  <div>
-    <%= form.submit %>
-    <%= link_to "Cancel", products_path %>
-  </div>
 <% end %>

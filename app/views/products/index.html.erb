@@ -1,67 +1,203 @@
 
-<h1>Products</h1>
+<% content_for :page_title, "Products" %>
 
-<%= link_to "Add Product", new_product_path %>
+<div class="space-y-6">
 
-<%= form_with url: products_path, method: :get do |form| %>
-  <%= form.search_field :q,
-      value: params[:q],
-      placeholder: "Search design number or name..." %>
+  <!-- Page heading -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Products</h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Manage your dress designs, pricing and product information.
+      </p>
+    </div>
 
-  <%= form.select :status,
-      options_for_select(
-        [["All", ""], ["Active", "active"], ["Inactive", "inactive"]],
-        params[:status]
-      ) %>
+    <%= link_to new_product_path,
+        class: "inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700" do %>
+      <span class="text-lg leading-none">+</span>
+      Add Product
+    <% end %>
+  </div>
 
-  <%= form.submit "Search" %>
-  <%= link_to "Clear", products_path %>
-<% end %>
+  <!-- Summary cards -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm font-medium text-slate-500">Total Products</p>
+      <p class="mt-2 text-2xl font-bold text-slate-900">
+        <%= @product_counts.values.sum %>
+      </p>
+    </div>
 
-<table>
-  <thead>
-    <tr>
-      <th>Image</th>
-      <th>Design Number</th>
-      <th>Name</th>
-      <th>Category</th>
-      <th>GST</th>
-      <th>Wholesale Price</th>
-      <th>Retail Price</th>
-      <th>Status</th>
-      <th>Actions</th>
-    </tr>
-  </thead>
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm font-medium text-slate-500">Active Products</p>
+      <p class="mt-2 text-2xl font-bold text-emerald-600">
+        <%= @product_counts.fetch(true, 0) %>
+      </p>
+    </div>
 
-  <tbody>
-    <% @products.each do |product| %>
-      <tr>
-        <td>
-          <% if product.image.attached? %>
-            <%= image_tag product.image, width: 60 %>
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm font-medium text-slate-500">Inactive Products</p>
+      <p class="mt-2 text-2xl font-bold text-slate-500">
+        <%= @product_counts.fetch(false, 0) %>
+      </p>
+    </div>
+  </div>
+
+  <!-- Search and filters -->
+  <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <%= form_with url: products_path, method: :get,
+        class: "flex flex-col gap-3 sm:flex-row" do |form| %>
+
+      <div class="flex-1">
+        <%= form.search_field :q,
+            value: params[:q],
+            placeholder: "Search by design number or product name...",
+            class: "w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div class="sm:w-44">
+        <%= form.select :status,
+            options_for_select(
+              [["All products", ""], ["Active", "active"], ["Inactive", "inactive"]],
+              params[:status]
+            ),
+            {},
+            class: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500" %>
+      </div>
+
+      <%= form.submit "Search",
+          class: "cursor-pointer rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800" %>
+
+      <%= link_to "Clear", products_path,
+          class: "rounded-lg border border-slate-300 px-5 py-2.5 text-center text-sm font-medium text-slate-600 hover:bg-slate-50" %>
+    <% end %>
+  </div>
+
+  <!-- Products table -->
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+    <div class="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+      <div>
+        <h2 class="font-semibold text-slate-900">Product Catalogue</h2>
+        <p class="mt-1 text-xs text-slate-500">
+          <%= @products.size %> products found
+        </p>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full whitespace-nowrap text-left text-sm">
+        <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+          <tr>
+            <th class="px-5 py-4 font-semibold">Product</th>
+            <th class="px-5 py-4 font-semibold">Design Number</th>
+            <th class="px-5 py-4 font-semibold">Category</th>
+            <th class="px-5 py-4 font-semibold">GST</th>
+            <th class="px-5 py-4 text-right font-semibold">Wholesale</th>
+            <th class="px-5 py-4 text-right font-semibold">Retail</th>
+            <th class="px-5 py-4 font-semibold">Status</th>
+            <th class="px-5 py-4 text-right font-semibold">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-100">
+          <% @products.each do |product| %>
+            <tr class="transition hover:bg-slate-50">
+
+              <td class="px-5 py-4">
+                <div class="flex items-center gap-3">
+                  <% if product.image.attached? %>
+                    <%= image_tag product.image,
+                        class: "h-12 w-12 rounded-lg border border-slate-200 object-cover" %>
+                  <% else %>
+                    <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-slate-100 text-slate-400">
+                      <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                              d="M4 16l4-4 4 4 4-6 4 6M4 5h16v14H4z"/>
+                      </svg>
+                    </div>
+                  <% end %>
+
+                  <div>
+                    <p class="font-semibold text-slate-900"><%= product.name %></p>
+                    <p class="mt-1 text-xs text-slate-500">HSN: <%= product.hsn_code.presence || "—" %></p>
+                  </div>
+                </div>
+              </td>
+
+              <td class="px-5 py-4">
+                <span class="rounded-md bg-indigo-50 px-2.5 py-1.5 font-semibold text-indigo-700">
+                  <%= product.design_number %>
+                </span>
+              </td>
+
+              <td class="px-5 py-4 text-slate-600">
+                <%= product.category.presence || "—" %>
+              </td>
+
+              <td class="px-5 py-4 text-slate-600">
+                <%= number_to_percentage(product.gst_rate, precision: 2) %>
+              </td>
+
+              <td class="px-5 py-4 text-right font-medium text-slate-700">
+                <%= number_to_currency(product.default_wholesale_price, unit: "₹") %>
+              </td>
+
+              <td class="px-5 py-4 text-right font-medium text-slate-700">
+                <%= number_to_currency(product.default_retail_price, unit: "₹") %>
+              </td>
+
+              <td class="px-5 py-4">
+                <% if product.status? %>
+                  <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                    Active
+                  </span>
+                <% else %>
+                  <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                    Inactive
+                  </span>
+                <% end %>
+              </td>
+
+              <td class="px-5 py-4">
+                <div class="flex items-center justify-end gap-3">
+                  <%= link_to "View", product_path(product),
+                      class: "font-medium text-indigo-600 hover:text-indigo-800" %>
+
+                  <%= link_to "Edit", edit_product_path(product),
+                      class: "font-medium text-slate-600 hover:text-slate-900" %>
+
+                  <%= button_to "Delete", product_path(product),
+                      method: :delete,
+                      form: { data: { turbo_confirm: "Delete design #{product.design_number}?" } },
+                      class: "cursor-pointer font-medium text-rose-600 hover:text-rose-800" %>
+                </div>
+              </td>
+
+            </tr>
           <% end %>
-        </td>
-        <td><%= product.design_number %></td>
-        <td><%= product.name %></td>
-        <td><%= product.category %></td>
-        <td><%= number_to_percentage(product.gst_rate, precision: 2) %></td>
-        <td><%= number_to_currency(product.default_wholesale_price, unit: "₹") %></td>
-        <td><%= number_to_currency(product.default_retail_price, unit: "₹") %></td>
-        <td><%= product.status ? "Active" : "Inactive" %></td>
-        <td>
-          <%= link_to "View", product_path(product) %>
-          <%= link_to "Edit", edit_product_path(product) %>
-          <%= button_to "Delete", product_path(product),
-              method: :delete,
-              form: { data: { turbo_confirm: "Delete this product?" } } %>
-        </td>
-      </tr>
-    <% end %>
 
-    <% if @products.empty? %>
-      <tr>
-        <td colspan="9">No products found.</td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+          <% if @products.empty? %>
+            <tr>
+              <td colspan="8" class="px-5 py-16 text-center">
+                <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+                  <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                          d="M4 5h16v14H4zM8 9h8M8 13h5"/>
+                  </svg>
+                </div>
+                <p class="mt-3 font-semibold text-slate-800">No products found</p>
+                <p class="mt-1 text-sm text-slate-500">
+                  Try changing your search or add a new product.
+                </p>
+                <%= link_to "Add your first product", new_product_path,
+                    class: "mt-4 inline-block text-sm font-semibold text-indigo-600 hover:text-indigo-800" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>

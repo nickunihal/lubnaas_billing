@@ -1,0 +1,83 @@
+
+<div class="space-y-6">
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div>
+      <p class="text-sm font-medium text-slate-500">Sales management</p>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Sales Invoices</h1>
+      <p class="mt-1 text-sm text-slate-500">Manage wholesale and retail sales</p>
+    </div>
+
+    <%= link_to "Create Sales Invoice", new_sales_invoice_path,
+        class: "inline-flex items-center justify-center rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-700" %>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-5 py-4">
+      <h2 class="font-semibold text-slate-900">All invoices</h2>
+      <p class="mt-1 text-sm text-slate-500"><%= @sales_invoices.size %> invoices</p>
+    </div>
+
+    <% if @sales_invoices.any? %>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-sm">
+          <thead class="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <tr>
+              <th class="px-5 py-3">Invoice</th>
+              <th class="px-5 py-3">Customer</th>
+              <th class="px-5 py-3">Type</th>
+              <th class="px-5 py-3">Date</th>
+              <th class="px-5 py-3 text-right">Amount</th>
+              <th class="px-5 py-3">Status</th>
+              <th class="px-5 py-3">Payment</th>
+              <th class="px-5 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-100">
+            <% @sales_invoices.each do |invoice| %>
+              <tr class="hover:bg-slate-50">
+                <td class="whitespace-nowrap px-5 py-4 font-semibold text-slate-900">
+                  <%= invoice.invoice_number %>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4 text-slate-700">
+                  <%= invoice.customer.name %>
+                </td>
+                <td class="px-5 py-4 capitalize text-slate-600">
+                  <%= invoice.invoice_type %>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4 text-slate-600">
+                  <%= invoice.invoice_date.strftime("%d %b %Y") %>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4 text-right font-semibold text-slate-900">
+                  ₹<%= number_with_precision(invoice.grand_total, precision: 2) %>
+                </td>
+                <td class="px-5 py-4">
+                  <% status_classes = invoice.finalized? ? "bg-emerald-50 text-emerald-700" : (invoice.cancelled? ? "bg-red-50 text-red-700" : "bg-amber-50 text-amber-700") %>
+                  <span class="rounded-full px-2.5 py-1 text-xs font-semibold <%= status_classes %>">
+                    <%= invoice.status.capitalize %>
+                  </span>
+                </td>
+                <td class="px-5 py-4">
+                  <span class="text-xs font-semibold <%= invoice.payment_status == "paid" ? "text-emerald-700" : "text-amber-700" %>">
+                    <%= invoice.payment_status.capitalize %>
+                  </span>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4 text-right">
+                  <%= link_to "View", sales_invoice_path(invoice),
+                      class: "font-semibold text-indigo-600 hover:text-indigo-800" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="px-6 py-16 text-center">
+        <h3 class="font-semibold text-slate-900">No sales invoices yet</h3>
+        <p class="mt-2 text-sm text-slate-500">Create your first sales invoice to get started.</p>
+        <%= link_to "Create Sales Invoice", new_sales_invoice_path,
+            class: "mt-5 inline-flex rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-700" %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,10 +1,11 @@
-<%= form_with model: purchase_invoice do |f| %>
-  <% if purchase_invoice.errors.any? %>
-    <div class="errors">
-      <h3><%= pluralize(purchase_invoice.errors.count, "error") %>
-          prevented this invoice from being saved:</h3>
 
-      <ul>
+<%= form_with model: purchase_invoice, class: "space-y-6" do |f| %>
+  <% if purchase_invoice.errors.any? %>
+    <div class="rounded-lg border border-red-200 bg-red-50 p-4">
+      <h3 class="text-sm font-semibold text-red-800">
+        <%= pluralize(purchase_invoice.errors.count, "error") %> prevented this invoice from being saved:
+      </h3>
+      <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-red-700">
         <% purchase_invoice.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
@@ -12,97 +13,126 @@
     </div>
   <% end %>
 
-  <div>
-    <%= f.label :invoice_number, "Internal Invoice Number" %>
-    <%= f.text_field :invoice_number, required: true %>
+  <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div class="mb-5 border-b border-gray-100 pb-4">
+      <h2 class="font-semibold text-gray-900">Invoice details</h2>
+      <p class="mt-1 text-sm text-gray-500">Enter the vendor and supplier invoice information.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div>
+        <%= f.label :invoice_number, "Internal Invoice Number", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.text_field :invoice_number, required: true,
+              class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= f.label :vendor_id, "Vendor", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.collection_select :vendor_id,
+              Vendor.active.order(:name),
+              :id, :name,
+              { prompt: "Select vendor" },
+              { required: true, class: "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" } %>
+      </div>
+
+      <div>
+        <%= f.label :supplier_invoice_number, "Supplier Invoice Number", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.text_field :supplier_invoice_number,
+              class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= f.label :invoice_date, "Invoice Date", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :invoice_date, required: true,
+              class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= f.label :place_of_supply_state_code, "Place of Supply (State Code)", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.text_field :place_of_supply_state_code, placeholder: "Example: 29",
+              class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+        <p class="mt-1 text-xs text-gray-500">Example: 29 for Karnataka.</p>
+      </div>
+
+      <div class="md:col-span-2">
+        <%= f.label :notes, "Notes", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.text_area :notes, rows: 3,
+              class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+    </div>
   </div>
 
-  <div>
-    <%= f.label :vendor_id %>
-    <%= f.collection_select :vendor_id,
-          Vendor.active.order(:name),
-          :id, :name,
-          { prompt: "Select vendor" },
-          { required: true } %>
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div class="border-b border-gray-200 px-5 py-4">
+      <h2 class="font-semibold text-gray-900">Purchase items</h2>
+      <p class="mt-1 text-sm text-gray-500">Add the designs purchased from this vendor.</p>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="w-1/3 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Design</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Quantity</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Unit Price (₹)</th>
+            <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Discount (₹)</th>
+            <th class="px-4 py-3 text-center text-xs font-semibold uppercase tracking-wider text-gray-500">Remove</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-gray-100">
+          <%= f.fields_for :purchase_invoice_items do |item_form| %>
+            <tr>
+              <td class="px-4 py-3">
+                <%= item_form.collection_select :product_id,
+                      Product.active.order(:design_number),
+                      :id, :design_number,
+                      { prompt: "Select design" },
+                      { class: "w-full min-w-36 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" } %>
+              </td>
+
+              <td class="px-4 py-3">
+                <%= item_form.number_field :quantity, min: 0.001, step: 0.001,
+                      class: "w-28 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+              </td>
+
+              <td class="px-4 py-3">
+                <%= item_form.number_field :unit_price, min: 0, step: 0.01,
+                      class: "w-32 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+              </td>
+
+              <td class="px-4 py-3">
+                <%= item_form.number_field :discount_amount, min: 0, step: 0.01,
+                      value: item_form.object.discount_amount || 0,
+                      class: "w-32 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+              </td>
+
+              <td class="px-4 py-3 text-center">
+                <% if item_form.object.persisted? %>
+                  <%= item_form.check_box :_destroy, class: "h-4 w-4 rounded border-gray-300 text-red-600 focus:ring-red-500" %>
+                <% else %>
+                  <span class="text-xs text-gray-300">—</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="border-t border-gray-100 bg-gray-50 px-5 py-3">
+      <p class="text-xs text-gray-500">
+        Enter the purchase price per unit inclusive of GST. Leave unused product rows blank.
+        GST rates are taken from the selected product.
+      </p>
+    </div>
   </div>
 
-  <div>
-    <%= f.label :supplier_invoice_number %>
-    <%= f.text_field :supplier_invoice_number %>
+  <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <%= link_to "Cancel", purchase_invoices_path,
+          class: "inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50" %>
+
+    <%= f.submit "Save Draft",
+          class: "inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700" %>
   </div>
-
-  <div>
-    <%= f.label :invoice_date %>
-    <%= f.date_field :invoice_date, required: true %>
-  </div>
-
-  <div>
-    <%= f.label :place_of_supply_state_code %>
-    <%= f.text_field :place_of_supply_state_code,
-          placeholder: "Example: 29 (Karnataka)" %>
-  </div>
-
-  <div>
-    <%= f.label :notes %>
-    <%= f.text_area :notes %>
-  </div>
-
-  <hr>
-
-  <h3>Products</h3>
-
-  <table>
-    <thead>
-      <tr>
-        <th>Product</th>
-        <th>Quantity</th>
-        <th>Unit Price (Including GST)</th>
-        <th>Discount</th>
-        <th>Remove</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <%= f.fields_for :purchase_invoice_items do |item_form| %>
-        <tr>
-          <td>
-            <%= item_form.collection_select :product_id,
-                  Product.active.order(:design_number),
-                  :id,
-                  :design_number,
-                  { prompt: "Select design" } %>
-          </td>
-
-          <td>
-            <%= item_form.number_field :quantity,
-                  min: 0.001, step: 0.001 %>
-          </td>
-
-          <td>
-            <%= item_form.number_field :unit_price,
-                  min: 0, step: 0.01 %>
-          </td>
-
-          <td>
-            <%= item_form.number_field :discount_amount,
-                  min: 0, step: 0.01,
-                  value: item_form.object.discount_amount || 0 %>
-          </td>
-
-          <td>
-            <% if item_form.object.persisted? %>
-              <%= item_form.check_box :_destroy %>
-            <% end %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-
-  <p>
-    Enter the purchase price per unit inclusive of GST.
-    Leave unused product rows blank.
-  </p>
-
-  <%= f.submit "Save Draft" %>
 <% end %>

@@ -1,44 +1,78 @@
-<div class="container">
-  <h1>Inventory</h1>
 
-  <div>
-    <%= link_to "Adjust Stock", new_adjustment_inventory_index_path %>
+<% content_for :page_title, "Inventory" %>
+
+<div class="space-y-6">
+
+  <!-- Page heading -->
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Inventory</h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Monitor dress designs, stock levels and inventory valuation.
+      </p>
+    </div>
+
+    <%= link_to new_adjustment_inventory_index_path,
+        class: "inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700" do %>
+      <span class="text-lg leading-none">+</span>
+      Adjust Stock
+    <% end %>
   </div>
 
-  <div class="inventory-summary">
-    <div class="summary-card">
-      <h3>Total Designs</h3>
-      <p><%= @total_designs %></p>
+  <!-- Summary cards -->
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm font-medium text-slate-500">Total Designs</p>
+      <p class="mt-2 text-2xl font-bold text-slate-900"><%= @total_designs %></p>
+      <p class="mt-1 text-xs text-slate-400">Registered products</p>
     </div>
 
-    <div class="summary-card">
-      <h3>Total Stock Quantity</h3>
-      <p><%= number_with_precision(@total_stock_quantity, precision: 3, strip_insignificant_zeros: true) %></p>
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm font-medium text-slate-500">Total Stock</p>
+      <p class="mt-2 text-2xl font-bold text-slate-900">
+        <%= number_with_precision(@total_stock_quantity, precision: 3, strip_insignificant_zeros: true) %>
+      </p>
+      <p class="mt-1 text-xs text-slate-400">Available quantity</p>
     </div>
 
-    <div class="summary-card">
-      <h3>Stock Value</h3>
-      <p><%= number_to_currency(@total_stock_value, unit: "₹") %></p>
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm font-medium text-slate-500">Inventory Value</p>
+      <p class="mt-2 text-2xl font-bold text-slate-900">
+        <%= number_to_currency(@total_stock_value, unit: "₹") %>
+      </p>
+      <p class="mt-1 text-xs text-slate-400">At weighted average cost</p>
     </div>
 
-    <div class="summary-card">
-      <h3>Low Stock Designs</h3>
-      <p><%= @low_stock_count %></p>
+    <div class="rounded-xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
+      <p class="text-sm font-medium text-amber-700">Low Stock</p>
+      <p class="mt-2 text-2xl font-bold text-amber-800"><%= @low_stock_count %></p>
+      <p class="mt-1 text-xs text-amber-600">5 or fewer, above zero</p>
     </div>
 
-    <div class="summary-card">
-      <h3>Out of Stock Designs</h3>
-      <p><%= @out_of_stock_count %></p>
+    <div class="rounded-xl border border-rose-200 bg-rose-50 p-5 shadow-sm">
+      <p class="text-sm font-medium text-rose-700">Out of Stock</p>
+      <p class="mt-2 text-2xl font-bold text-rose-800"><%= @out_of_stock_count %></p>
+      <p class="mt-1 text-xs text-rose-600">No available quantity</p>
     </div>
+
   </div>
 
-  <%= form_with url: inventory_index_path, method: :get, local: true do |form| %>
-    <div class="inventory-filters">
-      <%= form.text_field :query,
+  <!-- Filters -->
+  <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+
+    <%= form_with url: inventory_index_path, method: :get,
+        class: "flex flex-col gap-3 sm:flex-row" do |form| %>
+
+      <div class="flex-1">
+        <%= form.search_field :query,
             value: params[:query],
-            placeholder: "Search design number or name" %>
+            placeholder: "Search design number or product name...",
+            class: "w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" %>
+      </div>
 
-      <%= form.select :stock_status,
+      <div class="sm:w-48">
+        <%= form.select :stock_status,
             options_for_select(
               [
                 ["All Stock", ""],
@@ -47,65 +81,139 @@
                 ["Out of Stock", "out_of_stock"]
               ],
               params[:stock_status]
-            ) %>
+            ),
+            {},
+            class: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500" %>
+      </div>
 
-      <%= form.submit "Filter" %>
+      <%= form.submit "Apply Filters",
+          class: "cursor-pointer rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800" %>
 
-      <%= link_to "Clear", inventory_index_path %>
+      <%= link_to "Clear", inventory_index_path,
+          class: "rounded-lg border border-slate-300 px-5 py-2.5 text-center text-sm font-medium text-slate-600 hover:bg-slate-50" %>
+
+    <% end %>
+
+  </div>
+
+  <!-- Inventory table -->
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+
+    <div class="border-b border-slate-200 px-5 py-4">
+      <h2 class="font-semibold text-slate-900">Stock Overview</h2>
+      <p class="mt-1 text-xs text-slate-500">
+        <%= @products.size %> designs displayed
+      </p>
     </div>
-  <% end %>
 
-  <table>
-    <thead>
-      <tr>
-        <th>Design Number</th>
-        <th>Product</th>
-        <th>Category</th>
-        <th>Available Quantity</th>
-        <th>Average Cost</th>
-        <th>Stock Value</th>
-        <th></th>
-      </tr>
-    </thead>
+    <div class="overflow-x-auto">
+      <table class="w-full whitespace-nowrap text-left text-sm">
 
-    <tbody>
-      <% @products.each do |product| %>
-        <% balance = product.stock_balance %>
+        <thead class="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+          <tr>
+            <th class="px-5 py-4 font-semibold">Design</th>
+            <th class="px-5 py-4 font-semibold">Product</th>
+            <th class="px-5 py-4 font-semibold">Category</th>
+            <th class="px-5 py-4 text-right font-semibold">Available Qty</th>
+            <th class="px-5 py-4 text-right font-semibold">Average Cost</th>
+            <th class="px-5 py-4 text-right font-semibold">Stock Value</th>
+            <th class="px-5 py-4 font-semibold">Status</th>
+            <th class="px-5 py-4 text-right font-semibold">Actions</th>
+          </tr>
+        </thead>
 
-        <tr>
-          <td><%= product.design_number %></td>
-          <td><%= product.name %></td>
-          <td><%= product.category %></td>
-          <td>
-            <%= number_with_precision(
-                  balance&.quantity || 0,
-                  precision: 3,
-                  strip_insignificant_zeros: true
-                ) %>
-          </td>
-          <td>
-            <%= number_to_currency(balance&.average_cost || 0, unit: "₹") %>
-          </td>
-          <td>
-            <%= number_to_currency(balance&.stock_value || 0, unit: "₹") %>
-          </td>
-          <td>
-            <%= link_to "Movements",
-                  movements_inventory_path(product) %>
-          </td>
-          <td>
-            <%= link_to "Adjust",
-                  new_adjustment_inventory_index_path(product_id: product.id) %>
-          </td>
+        <tbody class="divide-y divide-slate-100">
 
-        </tr>
-      <% end %>
+          <% @products.each do |product| %>
+            <% balance = product.stock_balance %>
+            <% quantity = balance&.quantity || 0 %>
 
-      <% if @products.empty? %>
-        <tr>
-          <td colspan="7">No products found.</td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
+            <tr class="transition hover:bg-slate-50">
+
+              <td class="px-5 py-4">
+                <span class="rounded-md bg-indigo-50 px-2.5 py-1.5 font-semibold text-indigo-700">
+                  <%= product.design_number %>
+                </span>
+              </td>
+
+              <td class="px-5 py-4">
+                <div class="flex items-center gap-3">
+                  <% if product.image.attached? %>
+                    <%= image_tag product.image,
+                        class: "h-11 w-11 rounded-lg border border-slate-200 object-cover" %>
+                  <% else %>
+                    <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-100 text-xs text-slate-400">
+                      No image
+                    </div>
+                  <% end %>
+
+                  <span class="font-medium text-slate-900"><%= product.name %></span>
+                </div>
+              </td>
+
+              <td class="px-5 py-4 text-slate-600">
+                <%= product.category.presence || "—" %>
+              </td>
+
+              <td class="px-5 py-4 text-right font-semibold tabular-nums text-slate-900">
+                <%= number_with_precision(quantity, precision: 3, strip_insignificant_zeros: true) %>
+              </td>
+
+              <td class="px-5 py-4 text-right text-slate-600">
+                <%= number_to_currency(balance&.average_cost || 0, unit: "₹") %>
+              </td>
+
+              <td class="px-5 py-4 text-right font-semibold text-slate-900">
+                <%= number_to_currency(balance&.stock_value || 0, unit: "₹") %>
+              </td>
+
+              <td class="px-5 py-4">
+                <% if quantity <= 0 %>
+                  <span class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">
+                    Out of Stock
+                  </span>
+                <% elsif quantity <= 5 %>
+                  <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+                    Low Stock
+                  </span>
+                <% else %>
+                  <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
+                    In Stock
+                  </span>
+                <% end %>
+              </td>
+
+              <td class="px-5 py-4">
+                <div class="flex items-center justify-end gap-3">
+
+                  <%= link_to "Movements",
+                      movements_inventory_path(product),
+                      class: "font-medium text-indigo-600 hover:text-indigo-800" %>
+
+                  <%= link_to "Adjust",
+                      new_adjustment_inventory_index_path(product_id: product.id),
+                      class: "font-medium text-slate-600 hover:text-slate-900" %>
+
+                </div>
+              </td>
+
+            </tr>
+          <% end %>
+
+          <% if @products.empty? %>
+            <tr>
+              <td colspan="8" class="px-5 py-16 text-center">
+                <p class="font-semibold text-slate-800">No inventory records found</p>
+                <p class="mt-1 text-sm text-slate-500">
+                  Try changing your search or stock filters.
+                </p>
+              </td>
+            </tr>
+          <% end %>
+
+        </tbody>
+      </table>
+    </div>
+  </div>
+
 </div>

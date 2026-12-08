@@ -1,0 +1,190 @@
+<div class="mx-auto max-w-6xl space-y-6">
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div>
+      <%= link_to "← Sales Invoices", sales_invoices_path,
+          class: "text-sm font-medium text-slate-500 hover:text-slate-800" %>
+
+      <h1 class="mt-3 text-2xl font-bold text-slate-900">
+        <%= @sales_invoice.invoice_number %>
+      </h1>
+
+      <p class="mt-1 text-sm text-slate-500">
+        Created on <%= @sales_invoice.invoice_date.strftime("%d %b %Y") %>
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <% if @sales_invoice.draft? %>
+        <%= link_to "Edit", edit_sales_invoice_path(@sales_invoice),
+            class: "rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50" %>
+
+        <%= button_to "Finalize Invoice", finalize_sales_invoice_path(@sales_invoice),
+            method: :post,
+            form: { data: { turbo_confirm: "Finalize this invoice and deduct stock?" } },
+            class: "rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700" %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm text-slate-500">Invoice total</p>
+      <p class="mt-2 text-2xl font-bold text-slate-900">
+        ₹<%= number_with_precision(@sales_invoice.grand_total, precision: 2) %>
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm text-slate-500">Invoice status</p>
+      <p class="mt-2 text-lg font-semibold capitalize text-slate-900">
+        <%= @sales_invoice.status %>
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <p class="text-sm text-slate-500">Payment status</p>
+      <p class="mt-2 text-lg font-semibold capitalize text-slate-900">
+        <%= @sales_invoice.payment_status %>
+      </p>
+    </div>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-2">
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="font-semibold text-slate-900">Customer details</h2>
+
+      <p class="mt-4 font-semibold text-slate-900">
+        <%= @sales_invoice.customer_name_snapshot.presence || @sales_invoice.customer.name %>
+      </p>
+
+      <p class="mt-1 text-sm text-slate-600">
+        <%= @sales_invoice.customer_address_snapshot.presence || @sales_invoice.customer.address %>
+      </p>
+
+      <p class="mt-2 text-sm text-slate-600">
+        GSTIN: <%= @sales_invoice.customer_gstin_snapshot.presence || @sales_invoice.customer.gstin.presence || "N/A" %>
+      </p>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="font-semibold text-slate-900">Invoice information</h2>
+
+      <dl class="mt-4 space-y-3 text-sm">
+        <div class="flex justify-between gap-4">
+          <dt class="text-slate-500">Sale type</dt>
+          <dd class="font-medium capitalize text-slate-900"><%= @sales_invoice.invoice_type %></dd>
+        </div>
+
+        <div class="flex justify-between gap-4">
+          <dt class="text-slate-500">Place of supply</dt>
+          <dd class="font-medium text-slate-900"><%= @sales_invoice.place_of_supply_state_code.presence || "N/A" %></dd>
+        </div>
+
+        <div class="flex justify-between gap-4">
+          <dt class="text-slate-500">Pricing</dt>
+          <dd class="font-medium text-slate-900">GST inclusive</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-4">
+      <h2 class="font-semibold text-slate-900">Invoice items</h2>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+          <tr>
+            <th class="px-5 py-3">Design</th>
+            <th class="px-5 py-3 text-right">Qty</th>
+            <th class="px-5 py-3 text-right">Unit price</th>
+            <th class="px-5 py-3 text-right">Discount</th>
+            <th class="px-5 py-3 text-right">GST</th>
+            <th class="px-5 py-3 text-right">Total</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-100">
+          <% @sales_invoice.sales_invoice_items.includes(:product).each do |item| %>
+            <tr>
+              <td class="px-5 py-4 font-medium text-slate-900">
+                <%= item.product.design_number %>
+                <p class="text-xs font-normal text-slate-500"><%= item.product.name %></p>
+              </td>
+
+              <td class="px-5 py-4 text-right"><%= item.quantity %></td>
+
+              <td class="px-5 py-4 text-right">
+                ₹<%= number_with_precision(item.unit_price, precision: 2) %>
+              </td>
+
+              <td class="px-5 py-4 text-right">
+                ₹<%= number_with_precision(item.discount_amount, precision: 2) %>
+              </td>
+
+              <td class="px-5 py-4 text-right">
+                <%= item.gst_rate %>%
+              </td>
+
+              <td class="px-5 py-4 text-right font-semibold text-slate-900">
+                ₹<%= number_with_precision(item.total_amount, precision: 2) %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="flex justify-end">
+    <div class="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:max-w-md">
+      <h2 class="font-semibold text-slate-900">Invoice summary</h2>
+
+      <dl class="mt-4 space-y-3 text-sm">
+        <div class="flex justify-between">
+          <dt class="text-slate-500">Subtotal</dt>
+          <dd>₹<%= number_with_precision(@sales_invoice.subtotal, precision: 2) %></dd>
+        </div>
+
+        <div class="flex justify-between">
+          <dt class="text-slate-500">Discount</dt>
+          <dd>₹<%= number_with_precision(@sales_invoice.discount_amount, precision: 2) %></dd>
+        </div>
+
+        <div class="flex justify-between">
+          <dt class="text-slate-500">Taxable amount</dt>
+          <dd>₹<%= number_with_precision(@sales_invoice.taxable_amount, precision: 2) %></dd>
+        </div>
+
+        <div class="flex justify-between">
+          <dt class="text-slate-500">CGST</dt>
+          <dd>₹<%= number_with_precision(@sales_invoice.cgst_amount, precision: 2) %></dd>
+        </div>
+
+        <div class="flex justify-between">
+          <dt class="text-slate-500">SGST</dt>
+          <dd>₹<%= number_with_precision(@sales_invoice.sgst_amount, precision: 2) %></dd>
+        </div>
+
+        <div class="flex justify-between">
+          <dt class="text-slate-500">IGST</dt>
+          <dd>₹<%= number_with_precision(@sales_invoice.igst_amount, precision: 2) %></dd>
+        </div>
+
+        <div class="flex justify-between border-t border-slate-200 pt-4 text-base font-bold text-slate-900">
+          <dt>Grand total</dt>
+          <dd>₹<%= number_with_precision(@sales_invoice.grand_total, precision: 2) %></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+
+  <% if @sales_invoice.notes.present? %>
+    <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="font-semibold text-slate-900">Notes</h2>
+      <p class="mt-2 whitespace-pre-line text-sm text-slate-600"><%= @sales_invoice.notes %></p>
+    </div>
+  <% end %>
+</div>

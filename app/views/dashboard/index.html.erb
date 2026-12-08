@@ -1,118 +1,238 @@
-<h1>Business Dashboard</h1>
 
-<%= form_with url: dashboard_path, method: :get do |form| %>
-  <div>
-    <%= form.label :start_date, "From" %>
-    <%= form.date_field :start_date, value: @start_date %>
+<% content_for :page_title, "Dashboard" %>
 
-    <%= form.label :end_date, "To" %>
-    <%= form.date_field :end_date, value: @end_date %>
+<div class="space-y-8">
 
-    <%= form.submit "Apply" %>
-    <%= link_to "This month", dashboard_path %>
+  <!-- Page heading and date filter -->
+  <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+    <div>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+        Business Overview
+      </h1>
+      <p class="mt-1 text-sm text-slate-500">
+        Here's what's happening with your business.
+      </p>
+    </div>
+
+    <%= form_with url: dashboard_path, method: :get,
+        class: "flex flex-wrap items-end gap-3" do |form| %>
+
+      <div>
+        <%= form.label :start_date, "From",
+            class: "mb-1 block text-xs font-medium text-slate-600" %>
+        <%= form.date_field :start_date, value: @start_date,
+            class: "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= form.label :end_date, "To",
+            class: "mb-1 block text-xs font-medium text-slate-600" %>
+        <%= form.date_field :end_date, value: @end_date,
+            class: "rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <%= form.submit "Apply",
+          class: "cursor-pointer rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700" %>
+
+      <%= link_to "This month", dashboard_path,
+          class: "rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+    <% end %>
   </div>
-<% end %>
 
-<hr>
+  <!-- KPI Cards -->
+  <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
 
-<h2>Sales</h2>
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500">Net Sales</p>
+        <div class="rounded-lg bg-indigo-50 p-2 text-indigo-600">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18M7 14l4-4 4 4 6-7"/>
+          </svg>
+        </div>
+      </div>
+      <p class="mt-4 text-2xl font-bold text-slate-900">
+        <%= number_to_currency(@summary[:sales][:net_sales], unit: "₹", precision: 2) %>
+      </p>
+      <p class="mt-2 text-xs text-slate-500">
+        <%= @summary[:sales][:invoice_count] %> sales invoices
+      </p>
+    </div>
 
-<table>
-  <tbody>
-    <tr>
-      <th>Sales invoices</th>
-      <td><%= @summary[:sales][:invoice_count] %></td>
-    </tr>
-    <tr>
-      <th>Gross sales (including GST)</th>
-      <td><%= number_to_currency(@summary[:sales][:gross_sales], unit: "₹") %></td>
-    </tr>
-    <tr>
-      <th>Sales returns</th>
-      <td><%= number_to_currency(@summary[:sales][:sales_returns], unit: "₹") %></td>
-    </tr>
-    <tr>
-      <th>Net sales</th>
-      <td><strong><%= number_to_currency(@summary[:sales][:net_sales], unit: "₹") %></strong></td>
-    </tr>
-  </tbody>
-</table>
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500">Net Purchases</p>
+        <div class="rounded-lg bg-blue-50 p-2 text-blue-600">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l2 12h10l3-8H6m3 12a1 1 0 100 2 1 1 0 000-2zm8 0a1 1 0 100 2 1 1 0 000-2z"/>
+          </svg>
+        </div>
+      </div>
+      <p class="mt-4 text-2xl font-bold text-slate-900">
+        <%= number_to_currency(@summary[:purchases][:net_purchases], unit: "₹", precision: 2) %>
+      </p>
+      <p class="mt-2 text-xs text-slate-500">
+        <%= @summary[:purchases][:invoice_count] %> purchase invoices
+      </p>
+    </div>
 
-<hr>
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500">Inventory Valuation</p>
+        <div class="rounded-lg bg-emerald-50 p-2 text-emerald-600">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+        </div>
+      </div>
+      <p class="mt-4 text-2xl font-bold text-slate-900">
+        <%= number_to_currency(@summary[:inventory][:stock_value], unit: "₹", precision: 2) %>
+      </p>
+      <p class="mt-2 text-xs text-slate-500">
+        Current stock value
+      </p>
+    </div>
 
-<h2>Purchases</h2>
+    <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="flex items-center justify-between">
+        <p class="text-sm font-medium text-slate-500">Stock Quantity</p>
+        <div class="rounded-lg bg-amber-50 p-2 text-amber-600">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+          </svg>
+        </div>
+      </div>
+      <p class="mt-4 text-2xl font-bold text-slate-900">
+        <%= number_with_precision(@summary[:inventory][:stock_quantity], precision: 3, strip_insignificant_zeros: true) %>
+      </p>
+      <p class="mt-2 text-xs text-slate-500">
+        Across <%= @summary[:inventory][:design_count] %> active designs
+      </p>
+    </div>
 
-<table>
-  <tbody>
-    <tr>
-      <th>Purchase invoices</th>
-      <td><%= @summary[:purchases][:invoice_count] %></td>
-    </tr>
-    <tr>
-      <th>Gross purchases (including GST)</th>
-      <td><%= number_to_currency(@summary[:purchases][:gross_purchases], unit: "₹") %></td>
-    </tr>
-    <tr>
-      <th>Purchase returns</th>
-      <td><%= number_to_currency(@summary[:purchases][:purchase_returns], unit: "₹") %></td>
-    </tr>
-    <tr>
-      <th>Net purchases</th>
-      <td><strong><%= number_to_currency(@summary[:purchases][:net_purchases], unit: "₹") %></strong></td>
-    </tr>
-  </tbody>
-</table>
+  </div>
 
-<hr>
+  <!-- Sales and Purchases -->
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
 
-<h2>Payments</h2>
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="font-semibold text-slate-900">Sales Summary</h2>
+        <p class="mt-1 text-xs text-slate-500">Sales performance for selected period</p>
+      </div>
 
-<table>
-  <tbody>
-    <tr>
-      <th>Customer collections</th>
-      <td><%= number_to_currency(@summary[:payments][:customer_collections], unit: "₹") %></td>
-    </tr>
-    <tr>
-      <th>Customer refunds</th>
-      <td><%= number_to_currency(@summary[:payments][:customer_refunds], unit: "₹") %></td>
-    </tr>
-    <tr>
-      <th>Vendor payments</th>
-      <td><%= number_to_currency(@summary[:payments][:vendor_payments], unit: "₹") %></td>
-    </tr>
-    <tr>
-      <th>Vendor credits</th>
-      <td><%= number_to_currency(@summary[:payments][:vendor_credits], unit: "₹") %></td>
-    </tr>
-  </tbody>
-</table>
+      <div class="divide-y divide-slate-100 px-6">
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Sales invoices</span>
+          <span class="font-medium text-slate-900"><%= @summary[:sales][:invoice_count] %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Gross sales (including GST)</span>
+          <span class="font-medium text-slate-900"><%= number_to_currency(@summary[:sales][:gross_sales], unit: "₹") %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Sales returns</span>
+          <span class="font-medium text-rose-600"><%= number_to_currency(@summary[:sales][:sales_returns], unit: "₹") %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="font-semibold text-slate-900">Net sales</span>
+          <span class="font-bold text-indigo-600"><%= number_to_currency(@summary[:sales][:net_sales], unit: "₹") %></span>
+        </div>
+      </div>
+    </div>
 
-<hr>
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="font-semibold text-slate-900">Purchase Summary</h2>
+        <p class="mt-1 text-xs text-slate-500">Purchase performance for selected period</p>
+      </div>
 
-<h2>Current Inventory</h2>
+      <div class="divide-y divide-slate-100 px-6">
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Purchase invoices</span>
+          <span class="font-medium text-slate-900"><%= @summary[:purchases][:invoice_count] %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Gross purchases (including GST)</span>
+          <span class="font-medium text-slate-900"><%= number_to_currency(@summary[:purchases][:gross_purchases], unit: "₹") %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Purchase returns</span>
+          <span class="font-medium text-rose-600"><%= number_to_currency(@summary[:purchases][:purchase_returns], unit: "₹") %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="font-semibold text-slate-900">Net purchases</span>
+          <span class="font-bold text-indigo-600"><%= number_to_currency(@summary[:purchases][:net_purchases], unit: "₹") %></span>
+        </div>
+      </div>
+    </div>
 
-<table>
-  <tbody>
-    <tr>
-      <th>Active designs</th>
-      <td><%= @summary[:inventory][:design_count] %></td>
-    </tr>
-    <tr>
-      <th>Total stock quantity</th>
-      <td><%= number_with_precision(@summary[:inventory][:stock_quantity], precision: 3, strip_insignificant_zeros: true) %></td>
-    </tr>
-    <tr>
-      <th>Inventory valuation</th>
-      <td><strong><%= number_to_currency(@summary[:inventory][:stock_value], unit: "₹") %></strong></td>
-    </tr>
-    <tr>
-      <th>Low-stock designs (5 or fewer)</th>
-      <td><%= @summary[:inventory][:low_stock_count] %></td>
-    </tr>
-    <tr>
-      <th>Out-of-stock designs</th>
-      <td><%= @summary[:inventory][:out_of_stock_count] %></td>
-    </tr>
-  </tbody>
-</table>
+  </div>
+
+  <!-- Payments and Inventory -->
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="font-semibold text-slate-900">Payment Summary</h2>
+        <p class="mt-1 text-xs text-slate-500">Money received and paid during this period</p>
+      </div>
+
+      <div class="divide-y divide-slate-100 px-6">
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Customer collections</span>
+          <span class="font-medium text-emerald-600"><%= number_to_currency(@summary[:payments][:customer_collections], unit: "₹") %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Customer refunds</span>
+          <span class="font-medium text-rose-600"><%= number_to_currency(@summary[:payments][:customer_refunds], unit: "₹") %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Vendor payments</span>
+          <span class="font-medium text-slate-900"><%= number_to_currency(@summary[:payments][:vendor_payments], unit: "₹") %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Vendor credits</span>
+          <span class="font-medium text-emerald-600"><%= number_to_currency(@summary[:payments][:vendor_credits], unit: "₹") %></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-6 py-4">
+        <h2 class="font-semibold text-slate-900">Inventory Overview</h2>
+        <p class="mt-1 text-xs text-slate-500">Current stock position</p>
+      </div>
+
+      <div class="divide-y divide-slate-100 px-6">
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Active designs</span>
+          <span class="font-medium text-slate-900"><%= @summary[:inventory][:design_count] %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Total stock quantity</span>
+          <span class="font-medium text-slate-900"><%= number_with_precision(@summary[:inventory][:stock_quantity], precision: 3, strip_insignificant_zeros: true) %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Inventory valuation</span>
+          <span class="font-semibold text-slate-900"><%= number_to_currency(@summary[:inventory][:stock_value], unit: "₹") %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Low-stock designs (5 or fewer)</span>
+          <span class="font-semibold text-amber-600"><%= @summary[:inventory][:low_stock_count] %></span>
+        </div>
+        <div class="flex justify-between py-4 text-sm">
+          <span class="text-slate-500">Out-of-stock designs</span>
+          <span class="font-semibold text-rose-600"><%= @summary[:inventory][:out_of_stock_count] %></span>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-100 bg-slate-50 px-6 py-3">
+        <%= link_to "View inventory →", inventory_index_path,
+            class: "text-sm font-semibold text-indigo-600 hover:text-indigo-800" %>
+      </div>
+    </div>
+
+  </div>
+
+</div>

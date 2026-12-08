@@ -1,30 +1,82 @@
-<h1>Purchase Invoices</h1>
 
-<%= link_to "New Purchase Invoice", new_purchase_invoice_path,
-            class: "btn btn-primary" %>
+<div class="space-y-6">
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-sm font-medium text-indigo-600">Purchases</p>
+      <h1 class="mt-1 text-2xl font-bold tracking-tight text-gray-900">Purchase Invoices</h1>
+      <p class="mt-1 text-sm text-gray-500">Manage vendor purchases and incoming stock.</p>
+    </div>
 
-<table>
-  <thead>
-    <tr>
-      <th>Invoice Number</th>
-      <th>Vendor</th>
-      <th>Invoice Date</th>
-      <th>Status</th>
-      <th>Total</th>
-      <th></th>
-    </tr>
-  </thead>
-
-  <tbody>
-    <% @purchase_invoices.each do |invoice| %>
-      <tr>
-        <td><%= invoice.invoice_number %></td>
-        <td><%= invoice.vendor.name %></td>
-        <td><%= invoice.invoice_date %></td>
-        <td><%= invoice.status.humanize %></td>
-        <td><%= number_to_currency(invoice.grand_total, unit: "₹") %></td>
-        <td><%= link_to "View", purchase_invoice_path(invoice) %></td>
-      </tr>
+    <%= link_to new_purchase_invoice_path,
+          class: "inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700" do %>
+      <span class="mr-2 text-lg">+</span> New Purchase Invoice
     <% end %>
-  </tbody>
-</table>
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+    <div class="border-b border-gray-200 px-5 py-4">
+      <h2 class="font-semibold text-gray-900">All purchase invoices</h2>
+      <p class="mt-1 text-sm text-gray-500"><%= @purchase_invoices.size %> invoices</p>
+    </div>
+
+    <% if @purchase_invoices.any? %>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Invoice Number</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Vendor</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Date</th>
+              <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">Status</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">Total</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">Action</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-gray-100 bg-white">
+            <% @purchase_invoices.each do |invoice| %>
+              <tr class="hover:bg-gray-50">
+                <td class="whitespace-nowrap px-5 py-4">
+                  <span class="font-semibold text-gray-900"><%= invoice.invoice_number %></span>
+                  <% if invoice.supplier_invoice_number.present? %>
+                    <p class="mt-1 text-xs text-gray-500">Supplier: <%= invoice.supplier_invoice_number %></p>
+                  <% end %>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-700">
+                  <%= invoice.vendor.name %>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                  <%= invoice.invoice_date&.strftime("%d %b %Y") %>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4">
+                  <% if invoice.draft? %>
+                    <span class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">Draft</span>
+                  <% else %>
+                    <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"><%= invoice.status.humanize %></span>
+                  <% end %>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4 text-right text-sm font-semibold text-gray-900">
+                  <%= number_to_currency(invoice.grand_total, unit: "₹") %>
+                </td>
+                <td class="whitespace-nowrap px-5 py-4 text-right">
+                  <%= link_to "View invoice", purchase_invoice_path(invoice),
+                        class: "text-sm font-semibold text-indigo-600 hover:text-indigo-800" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="px-6 py-16 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-500">
+          <span class="text-xl">▤</span>
+        </div>
+        <h3 class="mt-4 text-sm font-semibold text-gray-900">No purchase invoices yet</h3>
+        <p class="mt-1 text-sm text-gray-500">Create your first purchase invoice to record incoming stock.</p>
+        <%= link_to "Create purchase invoice", new_purchase_invoice_path,
+              class: "mt-5 inline-flex rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700" %>
+      </div>
+    <% end %>
+  </div>
+</div>

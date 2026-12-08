@@ -1,0 +1,12 @@
+<div class="mx-auto max-w-6xl space-y-6">
+  <div>
+    <%= link_to "← Sales Invoice", sales_invoice_path(@sales_invoice),
+        class: "text-sm font-medium text-slate-500 hover:text-slate-800" %>
+    <h1 class="mt-3 text-2xl font-bold text-slate-900">Edit Sales Invoice</h1>
+    <p class="mt-1 text-sm text-slate-500">
+      Editing <%= @sales_invoice.invoice_number %>
+    </p>
+  </div>
+
+  <%= render "form" %>
+</div>

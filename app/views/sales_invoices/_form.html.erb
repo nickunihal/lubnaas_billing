@@ -1,0 +1,126 @@
+
+<%= form_with model: @sales_invoice, class: "space-y-6" do |f| %>
+  <% if @sales_invoice.errors.any? %>
+    <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <p class="font-semibold">Please correct the following errors:</p>
+      <ul class="mt-2 list-inside list-disc">
+        <% @sales_invoice.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h2 class="text-base font-semibold text-slate-900">Invoice details</h2>
+
+    <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div>
+        <%= f.label :invoice_number, "Invoice number", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= f.text_field :invoice_number, required: true,
+            class: "w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= f.label :customer_id, "Customer", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= f.collection_select :customer_id, @customers, :id, :name,
+            { prompt: "Select customer" },
+            { required: true, class: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" } %>
+      </div>
+
+      <div>
+        <%= f.label :invoice_type, "Sale type", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= f.select :invoice_type,
+            [["Retail", "retail"], ["Wholesale", "wholesale"]],
+            {},
+            class: "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= f.label :invoice_date, "Invoice date", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= f.date_field :invoice_date, required: true,
+            class: "w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= f.label :place_of_supply_state_code, "Place of supply state code", class: "mb-2 block text-sm font-medium text-slate-700" %>
+        <%= f.text_field :place_of_supply_state_code, required: true,
+            placeholder: "e.g. 29",
+            class: "w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-200 px-6 py-4">
+      <h2 class="font-semibold text-slate-900">Invoice items</h2>
+      <p class="mt-1 text-sm text-slate-500">Enter design, quantity, inclusive unit price and discount.</p>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="min-w-[850px] w-full text-sm">
+        <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+          <tr>
+            <th class="px-4 py-3">Product / Design</th>
+            <th class="px-4 py-3">Quantity</th>
+            <th class="px-4 py-3">Unit price (₹)</th>
+            <th class="px-4 py-3">Discount (₹)</th>
+            <th class="px-4 py-3">Remove</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-100">
+          <%= f.fields_for :sales_invoice_items do |item_form| %>
+            <tr>
+              <td class="px-4 py-3">
+                <%= item_form.collection_select :product_id, @products, :id,
+                    ->(product) { "#{product.design_number} - #{product.name}" },
+                    { prompt: "Select design" },
+                    class: "w-full rounded-lg border border-slate-300 bg-white px-3 py-2" %>
+              </td>
+
+              <td class="px-4 py-3">
+                <%= item_form.number_field :quantity, min: 0.001, step: 0.001,
+                    class: "w-28 rounded-lg border border-slate-300 px-3 py-2" %>
+              </td>
+
+              <td class="px-4 py-3">
+                <%= item_form.number_field :unit_price, min: 0, step: 0.01,
+                    class: "w-32 rounded-lg border border-slate-300 px-3 py-2" %>
+              </td>
+
+              <td class="px-4 py-3">
+                <%= item_form.number_field :discount_amount, min: 0, step: 0.01,
+                    class: "w-32 rounded-lg border border-slate-300 px-3 py-2" %>
+              </td>
+
+              <td class="px-4 py-3 text-center">
+                <% if item_form.object.persisted? %>
+                  <%= item_form.check_box :_destroy, class: "h-4 w-4 rounded border-slate-300 text-red-600" %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="border-t border-slate-200 bg-slate-50 px-6 py-3 text-xs text-slate-500">
+      GST rate is automatically taken from the selected product. All prices are GST-inclusive.
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <%= f.label :notes, "Notes", class: "mb-2 block text-sm font-medium text-slate-700" %>
+    <%= f.text_area :notes, rows: 3,
+        class: "w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+  </div>
+
+  <div class="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+    <%= link_to "Cancel", sales_invoices_path,
+        class: "rounded-xl border border-slate-300 px-5 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50" %>
+
+    <%= f.submit "Save Draft",
+        class: "rounded-xl bg-slate-900 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-700" %>
+  </div>
+<% end %>

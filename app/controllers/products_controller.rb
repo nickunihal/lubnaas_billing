@@ -14,6 +14,7 @@ class ProductsController < ApplicationController
     elsif params[:status] == "inactive"
       @products = @products.where(status: false)
     end
+    @product_counts = Product.group(:status).count
   end
 
   def show

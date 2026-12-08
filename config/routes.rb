@@ -32,6 +32,10 @@ Rails.application.routes.draw do
 
   get "dashboard", to: "dashboard#index", as: :dashboard
 
+  resources :sales_invoices do
+    post :finalize, on: :member
+  end
+
   namespace :reports do
     get "sales", to: "sales#index", as: :sales
     get "purchases", to: "purchases#index", as: :purchases
@@ -39,7 +43,5 @@ Rails.application.routes.draw do
     get "payments", to: "payments#index", as: :payments
     get "gst", to: "gst#index", as: :gst
   end
-
-
 
 end

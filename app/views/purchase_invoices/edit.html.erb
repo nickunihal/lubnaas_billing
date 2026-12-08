@@ -1,3 +1,11 @@
-<h1>Edit Purchase Invoice</h1>
 
-<%= render "form", purchase_invoice: @purchase_invoice %>
+<div class="space-y-6">
+  <div>
+    <%= link_to "← Purchase Invoice", purchase_invoice_path(@purchase_invoice),
+          class: "text-sm font-medium text-gray-500 hover:text-indigo-600" %>
+    <h1 class="mt-3 text-2xl font-bold tracking-tight text-gray-900">Edit Purchase Invoice</h1>
+    <p class="mt-1 text-sm text-gray-500">Update the details of this draft invoice.</p>
+  </div>
+
+  <%= render "form", purchase_invoice: @purchase_invoice %>
+</div>

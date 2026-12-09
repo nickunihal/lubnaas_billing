@@ -1,29 +1,79 @@
-<h1>Vendor Payments</h1>
 
-<%= link_to "Record Vendor Payment", new_payment_path %>
+<div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-900">Payments</h1>
+    <p class="mt-1 text-sm text-slate-500">
+      Vendor payments and customer receipts
+    </p>
+  </div>
 
-<table>
-  <thead>
-    <tr>
-      <th>Date</th>
-      <th>Vendor</th>
-      <th>Amount</th>
-      <th>Mode</th>
-      <th>Reference</th>
-      <th></th>
-    </tr>
-  </thead>
+  <div class="flex gap-3">
+    <%= link_to "Record Vendor Payment",
+          new_payment_path,
+          class: "rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
 
-  <tbody>
-    <% @payments.each do |payment| %>
-      <tr>
-        <td><%= payment.payment_date %></td>
-        <td><%= payment.vendor.name %></td>
-        <td><%= number_to_currency(payment.amount, unit: "₹") %></td>
-        <td><%= payment.payment_mode.humanize %></td>
-        <td><%= payment.reference_number %></td>
-        <td><%= link_to "View", payment_path(payment) %></td>
-      </tr>
-    <% end %>
-  </tbody>
-</table>
+    <%= link_to "Record Customer Receipt",
+          new_payment_path(type: "customer_receipt"),
+          class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700" %>
+  </div>
+</div>
+
+<div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+        <tr>
+          <th class="px-5 py-3">Date</th>
+          <th class="px-5 py-3">Type</th>
+          <th class="px-5 py-3">Vendor / Customer</th>
+          <th class="px-5 py-3">Amount</th>
+          <th class="px-5 py-3">Mode</th>
+          <th class="px-5 py-3">Reference</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+
+      <tbody class="divide-y divide-slate-100">
+        <% @payments.each do |payment| %>
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-4"><%= payment.payment_date %></td>
+
+            <td class="px-5 py-4">
+              <%= payment.payment_type.humanize %>
+            </td>
+
+            <td class="px-5 py-4 font-medium text-slate-900">
+              <%= payment.vendor&.name || payment.customer&.name || "—" %>
+            </td>
+
+            <td class="px-5 py-4 font-medium">
+              <%= number_to_currency(payment.amount, unit: "₹") %>
+            </td>
+
+            <td class="px-5 py-4">
+              <%= payment.payment_mode.humanize %>
+            </td>
+
+            <td class="px-5 py-4">
+              <%= payment.reference_number.presence || "—" %>
+            </td>
+
+            <td class="px-5 py-4">
+              <%= link_to "View",
+                    payment_path(payment),
+                    class: "font-medium text-indigo-600 hover:text-indigo-800" %>
+            </td>
+          </tr>
+        <% end %>
+
+        <% if @payments.empty? %>
+          <tr>
+            <td colspan="7" class="px-5 py-10 text-center text-slate-500">
+              No payments recorded yet.
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>

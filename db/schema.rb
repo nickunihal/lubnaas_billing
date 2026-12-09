@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_192550) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_173519) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -58,6 +58,44 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_192550) do
     t.datetime "updated_at", null: false
     t.index ["customer_type"], name: "index_customers_on_customer_type"
     t.index ["gstin"], name: "index_customers_on_gstin", unique: true, where: "((gstin IS NOT NULL) AND ((gstin)::text <> ''::text))"
+  end
+
+  create_table "expense_categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.text "description"
+    t.boolean "active", default: true, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_expense_categories_on_name", unique: true
+  end
+
+  create_table "expenses", force: :cascade do |t|
+    t.string "expense_number", null: false
+    t.bigint "expense_category_id", null: false
+    t.date "expense_date", null: false
+    t.text "description"
+    t.string "vendor_name"
+    t.decimal "amount", precision: 12, scale: 2, null: false
+    t.decimal "gst_rate", precision: 5, scale: 2, default: "0.0", null: false
+    t.string "gst_type", default: "none", null: false
+    t.decimal "taxable_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "cgst_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "sgst_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.decimal "igst_amount", precision: 12, scale: 2, default: "0.0", null: false
+    t.boolean "input_tax_credit_eligible", default: false, null: false
+    t.string "payment_mode", null: false
+    t.string "reference_number"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expense_category_id", "expense_date"], name: "index_expenses_on_expense_category_id_and_expense_date"
+    t.index ["expense_category_id"], name: "index_expenses_on_expense_category_id"
+    t.index ["expense_date"], name: "index_expenses_on_expense_date"
+    t.index ["expense_number"], name: "index_expenses_on_expense_number", unique: true
+    t.check_constraint "amount > 0::numeric", name: "expenses_amount_positive"
+    t.check_constraint "gst_rate >= 0::numeric AND gst_rate <= 100::numeric", name: "expenses_gst_rate_valid"
+    t.check_constraint "gst_type::text = ANY (ARRAY['none'::character varying, 'intra_state'::character varying, 'inter_state'::character varying]::text[])", name: "expenses_gst_type_valid"
+    t.check_constraint "payment_mode::text = ANY (ARRAY['cash'::character varying, 'upi'::character varying, 'bank_transfer'::character varying, 'cheque'::character varying, 'other'::character varying]::text[])", name: "expenses_payment_mode_valid"
   end
 
   create_table "payment_allocations", force: :cascade do |t|
@@ -350,6 +388,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_192550) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "expenses", "expense_categories"
   add_foreign_key "payment_allocations", "payments"
   add_foreign_key "payment_allocations", "purchase_invoices"
   add_foreign_key "payment_allocations", "sales_invoices"

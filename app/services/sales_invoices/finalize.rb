@@ -10,7 +10,11 @@ module SalesInvoices
 
     def call
       @invoice.with_lock do
-        raise Error, "Only draft invoices can be finalized" unless @invoice.draft?
+      paid_amount = @invoice.payment_allocations.sum(:amount).to_d
+
+      if paid_amount < @invoice.grand_total.to_d
+        raise Error, "Invoice must be fully paid before it can be finalized."
+      end
 
         SalesInvoices::RecalculateTotals.new(@invoice).call
 
@@ -20,7 +24,7 @@ module SalesInvoices
         @invoice.customer_state_code_snapshot = @invoice.customer.state_code
 
         @invoice.status = "finalized"
-        @invoice.payment_status = "pending"
+        @invoice.payment_status = "paid"
 
         unless @invoice.save
           raise ActiveRecord::RecordInvalid, @invoice

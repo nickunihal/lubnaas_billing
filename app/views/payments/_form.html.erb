@@ -1,10 +1,13 @@
-<%= form_with model: payment do |f| %>
-  <% if payment.errors.any? %>
-    <div class="errors">
-      <h3><%= pluralize(payment.errors.count, "error") %>
-        prevented this payment from being saved:</h3>
 
-      <ul>
+<%= form_with model: payment do |f| %>
+  <% customer_receipt = payment.payment_type == "customer_receipt" %>
+
+  <% if payment.errors.any? %>
+    <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+      <h3 class="font-semibold">
+        <%= pluralize(payment.errors.count, "error") %> prevented this payment from being saved:
+      </h3>
+      <ul class="mt-2 list-disc space-y-1 pl-5">
         <% payment.errors.full_messages.each do |message| %>
           <li><%= message %></li>
         <% end %>
@@ -12,76 +15,137 @@
     </div>
   <% end %>
 
-  <div>
-    <%= f.label :vendor_id %>
-    <%= f.collection_select :vendor_id,
-          Vendor.active.order(:name),
-          :id, :name,
-          { prompt: "Select vendor" },
-          { required: true } %>
+  <%= f.hidden_field :payment_type %>
+
+  <div class="max-w-4xl space-y-6">
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="mb-5 text-lg font-semibold text-slate-900">
+        <%= customer_receipt ? "Customer Details" : "Vendor Details" %>
+      </h2>
+
+      <div>
+        <% if customer_receipt %>
+          <%= f.label :customer_id, "Customer", class: "mb-1 block text-sm font-medium text-slate-700" %>
+          <%= f.collection_select :customer_id,
+                @customers,
+                :id,
+                :name,
+                { prompt: "Select customer" },
+                { required: true, class: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" } %>
+        <% else %>
+          <%= f.label :vendor_id, "Vendor", class: "mb-1 block text-sm font-medium text-slate-700" %>
+          <%= f.collection_select :vendor_id,
+                @vendors,
+                :id,
+                :name,
+                { prompt: "Select vendor" },
+                { required: true, class: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" } %>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="mb-5 text-lg font-semibold text-slate-900">Payment Details</h2>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <%= f.label :payment_date, class: "mb-1 block text-sm font-medium text-slate-700" %>
+          <%= f.date_field :payment_date,
+                required: true,
+                class: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :amount, "Total Payment Amount (₹)", class: "mb-1 block text-sm font-medium text-slate-700" %>
+          <%= f.number_field :amount,
+                min: 0.01,
+                step: 0.01,
+                required: true,
+                class: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" %>
+        </div>
+
+        <div>
+          <%= f.label :payment_mode, class: "mb-1 block text-sm font-medium text-slate-700" %>
+          <%= f.select :payment_mode,
+                Payment::PAYMENT_MODES.map { |mode| [mode.humanize, mode] },
+                { prompt: "Select payment mode" },
+                { required: true, class: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" } %>
+        </div>
+
+        <div>
+          <%= f.label :reference_number, class: "mb-1 block text-sm font-medium text-slate-700" %>
+          <%= f.text_field :reference_number,
+                placeholder: "UPI transaction ID / cheque number",
+                class: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" %>
+        </div>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <h2 class="text-lg font-semibold text-slate-900">Invoice Allocations</h2>
+      <p class="mt-1 mb-5 text-sm text-slate-500">
+        Allocate the complete payment amount to one or more invoices.
+      </p>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+              <th class="px-3 py-3">
+                <%= customer_receipt ? "Sales Invoice" : "Purchase Invoice" %>
+              </th>
+              <th class="px-3 py-3">Allocation Amount (₹)</th>
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-slate-100">
+            <%= f.fields_for :payment_allocations do |allocation_form| %>
+              <tr>
+                <td class="px-3 py-3">
+                  <% if customer_receipt %>
+                    <%= allocation_form.collection_select :sales_invoice_id,
+                          @sales_invoices,
+                          :id,
+                          :invoice_number,
+                          { prompt: "Select sales invoice" },
+                          { class: "w-full min-w-48 rounded-lg border border-slate-300 px-3 py-2" } %>
+                  <% else %>
+                    <%= allocation_form.collection_select :purchase_invoice_id,
+                          @purchase_invoices,
+                          :id,
+                          :invoice_number,
+                          { prompt: "Select purchase invoice" },
+                          { class: "w-full min-w-48 rounded-lg border border-slate-300 px-3 py-2" } %>
+                  <% end %>
+                </td>
+
+                <td class="px-3 py-3">
+                  <%= allocation_form.number_field :amount,
+                        min: 0.01,
+                        step: 0.01,
+                        class: "w-full min-w-32 rounded-lg border border-slate-300 px-3 py-2" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <%= f.label :notes, class: "mb-1 block text-sm font-medium text-slate-700" %>
+      <%= f.text_area :notes,
+            rows: 3,
+            class: "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" %>
+    </div>
+
+    <div class="flex justify-end gap-3">
+      <%= link_to "Cancel",
+            payments_path,
+            class: "rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" %>
+
+      <%= f.submit "Save #{customer_receipt ? 'Receipt' : 'Payment'}",
+            class: "rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700" %>
+    </div>
   </div>
-
-  <div>
-    <%= f.label :payment_date %>
-    <%= f.date_field :payment_date, required: true %>
-  </div>
-
-  <div>
-    <%= f.label :amount, "Total Payment Amount" %>
-    <%= f.number_field :amount,
-          min: 0.01, step: 0.01, required: true %>
-  </div>
-
-  <div>
-    <%= f.label :payment_mode %>
-    <%= f.select :payment_mode,
-          Payment::PAYMENT_MODES.map { |mode| [mode.humanize, mode] },
-          { prompt: "Select payment mode" },
-          { required: true } %>
-  </div>
-
-  <div>
-    <%= f.label :reference_number %>
-    <%= f.text_field :reference_number,
-          placeholder: "UPI transaction ID / cheque number" %>
-  </div>
-
-  <hr>
-
-  <h3>Invoice Allocations</h3>
-
-  <table>
-    <thead>
-      <tr>
-        <th>Purchase Invoice</th>
-        <th>Allocation Amount</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <%= f.fields_for :payment_allocations do |allocation_form| %>
-        <tr>
-          <td>
-            <%= allocation_form.collection_select :purchase_invoice_id,
-                  PurchaseInvoice.where(status: "finalized").order(invoice_date: :desc),
-                  :id,
-                  :invoice_number,
-                  { prompt: "Select invoice" } %>
-          </td>
-
-          <td>
-            <%= allocation_form.number_field :amount,
-                  min: 0.01, step: 0.01 %>
-          </td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-
-  <div>
-    <%= f.label :notes %>
-    <%= f.text_area :notes %>
-  </div>
-
-  <%= f.submit "Save Payment" %>
 <% end %>

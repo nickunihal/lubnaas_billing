@@ -1,3 +1,10 @@
-<h1>Record Vendor Payment</h1>
+<div class="mb-6">
+  <h1 class="text-2xl font-semibold text-slate-900">
+    <%= @payment.payment_type == "customer_receipt" ? "Record Customer Receipt" : "Record Vendor Payment" %>
+  </h1>
+  <p class="mt-1 text-sm text-slate-500">
+    Record and allocate a payment.
+  </p>
+</div>
 
 <%= render "form", payment: @payment %>

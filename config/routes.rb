@@ -42,6 +42,11 @@ Rails.application.routes.draw do
     get "inventory", to: "inventory#index", as: :inventory
     get "payments", to: "payments#index", as: :payments
     get "gst", to: "gst#index", as: :gst
+    get "expenses", to: "expenses#index", as: :expenses
   end
+
+  resources :expenses
+  resources :expense_categories
+
 
 end

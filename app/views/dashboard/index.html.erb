@@ -169,6 +169,85 @@
 
   </div>
 
+  <!-- Profitability Overview -->
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-100 px-6 py-4">
+      <h2 class="font-semibold text-slate-900">Profitability Overview</h2>
+      <p class="mt-1 text-xs text-slate-500">Profit performance for the selected period, excluding GST</p>
+    </div>
+
+    <div class="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4">
+      <div class="p-6">
+        <p class="text-sm font-medium text-slate-500">Gross Profit</p>
+        <p class="mt-3 text-2xl font-bold text-emerald-600">
+          <%= number_to_currency(@summary[:profitability][:gross_profit], unit: "₹") %>
+        </p>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm font-medium text-slate-500">Gross Profit Margin</p>
+        <p class="mt-3 text-2xl font-bold text-slate-900">
+          <%= number_with_precision(@summary[:profitability][:gross_profit_margin], precision: 2) %>%
+        </p>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm font-medium text-slate-500">Total Expenses</p>
+        <p class="mt-3 text-2xl font-bold text-rose-600">
+          <%= number_to_currency(@summary[:expenses][:total_expenses], unit: "₹") %>
+        </p>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm font-medium text-slate-500">Operating Profit</p>
+        <p class="mt-3 text-2xl font-bold <%= @summary[:profitability][:operating_profit] >= 0 ? 'text-emerald-600' : 'text-rose-600' %>">
+          <%= number_to_currency(@summary[:profitability][:operating_profit], unit: "₹") %>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expense Summary -->
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="border-b border-slate-100 px-6 py-4">
+      <h2 class="font-semibold text-slate-900">Expense Summary</h2>
+      <p class="mt-1 text-xs text-slate-500">Expenses recorded during the selected period</p>
+    </div>
+
+    <div class="grid grid-cols-1 divide-y divide-slate-100 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div class="p-6">
+        <p class="text-sm font-medium text-slate-500">Total Expenses</p>
+        <p class="mt-3 text-2xl font-bold text-slate-900">
+          <%= number_to_currency(@summary[:expenses][:total_expenses], unit: "₹") %>
+        </p>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm font-medium text-slate-500">Number of Expenses</p>
+        <p class="mt-3 text-2xl font-bold text-slate-900">
+          <%= @summary[:expenses][:expense_count] %>
+        </p>
+      </div>
+
+      <div class="p-6">
+        <p class="text-sm font-medium text-slate-500">Top Expense Category</p>
+        <p class="mt-3 text-lg font-bold text-slate-900">
+          <%= @summary[:expenses][:top_category].presence || "No expenses" %>
+        </p>
+        <% if @summary[:expenses][:top_category].present? %>
+          <p class="mt-1 text-sm text-slate-500">
+            <%= number_to_currency(@summary[:expenses][:top_category_amount], unit: "₹") %>
+          </p>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="border-t border-slate-100 bg-slate-50 px-6 py-3">
+      <%= link_to "View expense report →", reports_expenses_path(start_date: @start_date, end_date: @end_date),
+          class: "text-sm font-semibold text-indigo-600 hover:text-indigo-800" %>
+    </div>
+  </div>
+
   <!-- Payments and Inventory -->
   <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
 

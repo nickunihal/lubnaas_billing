@@ -1,0 +1,183 @@
+
+<%= form_with model: expense,
+      class: "space-y-6",
+      data: { controller: "gst-preview" } do |f| %>
+  <% if expense.errors.any? %>
+    <div class="rounded-lg border border-red-200 bg-red-50 p-4">
+      <h3 class="text-sm font-semibold text-red-800">
+        <%= pluralize(expense.errors.count, "error") %> prevented this expense from being saved:
+      </h3>
+      <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-red-700">
+        <% expense.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+    <div class="mb-5 border-b border-gray-100 pb-4">
+      <h2 class="font-semibold text-gray-900">Expense details</h2>
+      <p class="mt-1 text-sm text-gray-500">Enter the expense and payment information.</p>
+    </div>
+
+    <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div>
+        <%= f.label :expense_date, "Expense Date", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.date_field :expense_date, required: true,
+              class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= f.label :expense_category_id, "Category", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.collection_select :expense_category_id,
+              @expense_categories,
+              :id, :name,
+              { prompt: "Select category" },
+              { required: true, class: "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" } %>
+      </div>
+
+      <div>
+        <%= f.label :vendor_name, "Paid To / Vendor", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.text_field :vendor_name,
+              placeholder: "Person or business paid",
+              class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div class="md:col-span-2">
+        <%= f.label :description, "Description", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.text_field :description,
+              placeholder: "What was this expense for?",
+              class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= f.label :amount, "Total Amount (₹, inclusive of GST)", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.number_field :amount, min: 0.01, step: 0.01, required: true,
+                            data: {
+                              gst_preview_target: "amount",
+                              action: "input->gst-preview#calculate"
+                            },
+                            class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= f.label :gst_rate, "GST Rate (%)", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.number_field :gst_rate, min: 0, max: 100, step: 0.01,
+                            data: {
+                              gst_preview_target: "gstRate",
+                              action: "input->gst-preview#calculate"
+                            },
+                            class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div>
+        <%= f.label :gst_type, "GST Type", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.select :gst_type,
+                    [["No GST", "none"], ["Intra-state (CGST + SGST)", "intra_state"], ["Inter-state (IGST)", "inter_state"]],
+                    {},
+                    {
+                      data: {
+                        gst_preview_target: "gstType",
+                        action: "change->gst-preview#calculate"
+                      },
+                      class: "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                    } %>
+      </div>
+
+      <div>
+        <%= f.label :payment_mode, "Payment Mode", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.select :payment_mode,
+              Expense::PAYMENT_MODES.map { |mode| [mode.humanize, mode] },
+              { prompt: "Select payment mode" },
+              { required: true, class: "w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" } %>
+      </div>
+
+      <div>
+        <%= f.label :reference_number, "Payment Reference Number", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.text_field :reference_number,
+              placeholder: "UPI transaction ID, cheque number, etc.",
+              class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+
+      <div class="md:col-span-2">
+        <label class="flex items-center gap-2 text-sm text-gray-700">
+          <%= f.check_box :input_tax_credit_eligible,
+                class: "h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500" %>
+          Eligible for Input Tax Credit (ITC)
+        </label>
+        <p class="mt-1 text-xs text-gray-500">
+          Select this only when the expense qualifies for input tax credit.
+        </p>
+      </div>
+
+      <div class="md:col-span-2">
+        <%= f.label :notes, "Notes", class: "mb-1.5 block text-sm font-medium text-gray-700" %>
+        <%= f.text_area :notes, rows: 3,
+              class: "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100" %>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden rounded-xl border border-indigo-100 bg-white shadow-sm">
+    <div class="border-b border-gray-100 bg-indigo-50 px-5 py-4">
+      <h2 class="font-semibold text-gray-900">GST Calculation Preview</h2>
+      <p class="mt-1 text-sm text-gray-500">
+        Automatically updates when you change the amount or GST details.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4 p-5 md:grid-cols-3">
+      <div>
+        <p class="text-sm text-gray-500">Taxable Amount</p>
+        <p class="mt-1 font-semibold text-gray-900">
+          ₹<span data-gst-preview-target="taxable">0.00</span>
+        </p>
+      </div>
+
+      <div>
+        <p class="text-sm text-gray-500">CGST</p>
+        <p class="mt-1 font-semibold text-gray-900">
+          ₹<span data-gst-preview-target="cgst">0.00</span>
+        </p>
+      </div>
+
+      <div>
+        <p class="text-sm text-gray-500">SGST</p>
+        <p class="mt-1 font-semibold text-gray-900">
+          ₹<span data-gst-preview-target="sgst">0.00</span>
+        </p>
+      </div>
+
+      <div>
+        <p class="text-sm text-gray-500">IGST</p>
+        <p class="mt-1 font-semibold text-gray-900">
+          ₹<span data-gst-preview-target="igst">0.00</span>
+        </p>
+      </div>
+
+      <div>
+        <p class="text-sm text-gray-500">Total GST</p>
+        <p class="mt-1 font-semibold text-gray-900">
+          ₹<span data-gst-preview-target="totalTax">0.00</span>
+        </p>
+      </div>
+
+      <div>
+        <p class="text-sm text-gray-500">Total Amount</p>
+        <p class="mt-1 text-lg font-bold text-indigo-700">
+          ₹<span data-gst-preview-target="total">0.00</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+    <%= link_to "Cancel", expenses_path,
+          class: "inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50" %>
+
+    <%= f.submit "Save Expense",
+          class: "inline-flex cursor-pointer items-center justify-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700" %>
+  </div>
+<% end %>

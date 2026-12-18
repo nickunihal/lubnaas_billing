@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_08_173519) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_120016) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -67,6 +67,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_08_173519) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_expense_categories_on_name", unique: true
+  end
+
+  create_table "expense_number_sequences", force: :cascade do |t|
+    t.integer "year", null: false
+    t.integer "last_number", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["year"], name: "index_expense_number_sequences_on_year", unique: true
   end
 
   create_table "expenses", force: :cascade do |t|

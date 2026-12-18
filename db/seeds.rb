@@ -13,3 +13,18 @@ Customer.find_or_create_by!(name: "Walk-in Customer") do |customer|
   customer.customer_type = "retail"
   customer.status = true
 end
+
+default_expense_categories = [
+  "Rent",
+  "Salary",
+  "Electricity",
+  "Transport",
+  "Packaging",
+  "Marketing",
+  "Maintenance",
+  "Miscellaneous"
+]
+
+default_expense_categories.each do |name|
+  ExpenseCategory.find_or_create_by!(name: name)
+end
